@@ -1,0 +1,76 @@
+.dashboard-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.create-btn {
+  background-color: #4cafef;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.create-btn:hover {
+  background-color: #3190d1;
+}
+
+.rooms-list {
+  display: grid;
+  gap: 12px;
+}
+
+.room-card {
+  background: #f9f9f9;
+  padding: 16px;
+  border-radius: 6px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+}
+
+.room-link {
+  text-decoration: none;
+  color: #333;
+  font-size: 18px;
+}
+
+.room-link:hover {
+  text-decoration: underline;
+}
+
+.room-actions {
+  margin-top: 8px;
+}
+
+.edit-btn,
+.leave-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-right: 8px;
+  font-size: 14px;
+  padding: 4px 8px;
+}
+
+.edit-btn {
+  color: #4caf50;
+}
+
+.leave-btn {
+  color: #f44336;
+}
+
+.loading {
+  text-align: center;
+  font-size: 18px;
+  color: #666;
+}
