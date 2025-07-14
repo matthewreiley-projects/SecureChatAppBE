@@ -1,42 +1,127 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+/* Full-screen background image */
+html, body {
+  height: 100%;
+  margin: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #ffffff;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+/* Default / Logged out background */
+.logged-out {
+  height: 100%;
+  background-image: url('/background.jpg'); /* Replace with your image */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #ffffff;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+/* Logged in background */
+.logged-in {
+  min-height: 100vh;
+  background-image: url('/background-on.jpg'); /* logged IN background */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #000;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--accent-color);
+  padding: 0.75rem 1.5rem;
+  color: rgb(253, 253, 253);
+  box-shadow: none; /* Removed box shadow */
+  border-bottom: none; /* Remove any border */
+}
+
+/* Logo */
+.navbar .logo {
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-decoration: none;
+  color: rgb(255, 255, 255);
+  transition: opacity 0.2s ease-in-out;
+}
+
+.navbar .logo:hover {
+  opacity: 0.85;
+}
+
+/* Nav Links Container */
+.nav-links {
+  display: flex;
+  align-items: center;
+}
+
+/* Links styled as buttons */
+.nav-links a {
+  margin-left: 1rem;
+  padding: 0.4rem 0.8rem;
+  background-color: #ffffff;
+  color: rgb(17, 36, 48);
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
+  transition: background-color 0.3s ease, box-shadow 0.2s ease;
+  display: inline-block;
+}
+
+.nav-links a:hover,
+.nav-links a:focus {
+  background-color: rgb(196, 187, 69);
+  box-shadow: 0 4px 12px rgba(196, 187, 69, 0.6);
+  outline: none;
+  text-decoration: none;
+}
+
+/* Buttons styled similarly to links */
+.nav-links button {
+  margin-left: 1rem;
+  padding: 0.4rem 0.8rem;
+  background-color: #ffffff;
+  border: none;
+  color: rgb(17, 36, 48);
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
+  transition: background-color 0.3s ease, box-shadow 0.2s ease;
+  font: inherit;
+  text-decoration: none;
+}
+
+.nav-links button:hover,
+.nav-links button:focus {
+  background-color: #feffff;
+  box-shadow: 0 4px 12px rgba(53, 122, 189, 0.6);
+  outline: none;
+}
+
+/* Responsive Navbar */
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  to {
-    transform: rotate(360deg);
+
+  .nav-links {
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+  .nav-links a,
+  .nav-links button {
+    margin: 0.25rem 0.5rem 0.25rem 0;
   }
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
 }

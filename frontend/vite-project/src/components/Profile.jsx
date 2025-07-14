@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import "./Profile.css";
 
 export default function Profile() {
   const [username, setUsername] = useState("");
@@ -8,7 +9,7 @@ export default function Profile() {
   const [newUsername, setNewUsername] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
-    axios.get("http://localhost:3000/api/users/me", { withCredentials: true })
+    axios.get("http://192.168.86.22:3000/api/users/me", { withCredentials: true })
       .then(res => {
         setUsername(res.data.username);
         setNewUsername(res.data.username);
@@ -23,7 +24,7 @@ export default function Profile() {
   }, [navigate]);
 
   const saveUsername = () => {
-    axios.put("http://localhost:3000/api/users/me", { username: newUsername }, { withCredentials: true })
+    axios.put("http://192.168.86.22:3000/api/users/me", { username: newUsername }, { withCredentials: true })
       .then(() => {
         setUsername(newUsername);
         setEditing(false);
@@ -32,24 +33,30 @@ export default function Profile() {
   };
 
   return (
-    <div>
-      <h1>Profile</h1>
+    <div className="profile-page">
+      <div className="profile-card">
+        <h1>Profile</h1>
 
-      {editing ? (
-        <>
-          <input 
-            value={newUsername} 
-            onChange={e => setNewUsername(e.target.value)} 
-          />
-          <button onClick={saveUsername}>Save</button>
-          <button onClick={() => setEditing(false)}>Cancel</button>
-        </>
-      ) : (
-        <>
-          <p>Username: {username}</p>
-          <button onClick={() => setEditing(true)}>Edit Username</button>
-        </>
-      )}
+        {editing ? (
+          <>
+            <input 
+              className="profile-input"
+              value={newUsername} 
+              onChange={e => setNewUsername(e.target.value)} 
+            />
+            <div className="profile-actions">
+              <button onClick={saveUsername} className="save-btn">Save</button>
+              <button onClick={() => setEditing(false)} className="cancel-btn">Cancel</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="username-display">Username: <strong>{username}</strong></p>
+            <button onClick={() => setEditing(true)} className="edit-btn">Edit Username</button>
+          </>
+        )}
+      </div>
     </div>
   );
+
 }

@@ -7,17 +7,19 @@ const { Server } = require("socket.io");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
-const roomRoutes = require("./routes/rooms");
 const Message = require("./models/Message");
 const cookieParser = require("cookie-parser");
 const cookie = require("cookie");
-
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://192.168.86.22:5173'  // replace with your VM’s actual IP
+];
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173", // frontend origin - no wildcard
+    origin: allowedOrigins, // frontend origin - no wildcard
     methods: ["GET", "POST"],
     credentials: true, // <-- allow cookies/auth headers
   },
@@ -26,15 +28,20 @@ const io = new Server(server, {
 mongoose.connect(process.env.MONGO_URI).then(() => console.log("MongoDB connected"));
 
 app.use(cors({
-  origin: "http://localhost:5173",  // your React frontend
-  credentials: true                // 🔥 allow cookies
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
 }));
+
 app.use(express.json());
 app.use(cookieParser());
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/rooms", roomRoutes);
+
 
 io.use((socket, next) => {
   try {
@@ -53,7 +60,7 @@ io.use((socket, next) => {
     jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
       // if (err) return next(new Error("Authentication error: invalid token"));
       if(err) {
-        console.log(err)
+        console.error(err)
       }
 
       // Attach user to socket object
@@ -61,7 +68,7 @@ io.use((socket, next) => {
       next();
     });
   } catch (err) {
-    console.log(err)
+    console.error(err)
     return next(new Error("Authentication error"));
   }
 });
@@ -72,7 +79,6 @@ io.on("connection", (socket) => {
   socket.on("joinRoom", (roomId) => {
     socket.join(roomId);
   });
-  console.log(socket.user)
 
   socket.on("chatMessage", async ({ roomId, message, userId }) => {
     const msg = await Message.create({
@@ -99,4 +105,11 @@ io.on("connection", (socket) => {
   });
 });
 
-server.listen(3000, () => console.log("Server running on http://localhost:3000"));
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+const roomRoutes = require("./routes/rooms")(io);
+app.use("/api/rooms", roomRoutes);
+
+server.listen(3000, '0.0.0.0', () => {
+  console.log("Server running on http://0.0.0.0:3000");
+});

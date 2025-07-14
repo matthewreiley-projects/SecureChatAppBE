@@ -2,6 +2,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const { verifyMessage } = require("ethers");
 const User = require("../models/User");
+const auth = require("../middleware/auth")
 
 const router = express.Router();
 const nonces = new Map();
@@ -9,7 +10,7 @@ const nonces = new Map();
 // Get nonce
 router.get("/nonce", (req, res) => {
   const { address } = req.query;
-  const nonce = Math.random().toString(36).substring(2);
+  const nonce = `Sign this message to login: ${Math.random().toString(36).substring(2)}`;
   nonces.set(address, nonce);
   res.json({ nonce });
 });
@@ -47,5 +48,17 @@ router.post("/logout", (req, res) => {
   res.clearCookie("token").json({ message: "Logged out!" });
 });
 
+router.get("/me/check", auth,  async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id); // omit sensitive info
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
 
 module.exports = router;

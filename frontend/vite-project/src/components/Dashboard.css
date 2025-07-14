@@ -1,76 +1,162 @@
+/* Base styles */
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
 .dashboard-container {
-  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
 }
 
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
+}
+
+.dashboard-header h1 {
+  font-size: 1.8rem;
+  color: #929292;
 }
 
 .create-btn {
-  background-color: #4cafef;
-  color: white;
+  background-color: #c4bb45;
+  color: rgb(0, 0, 0);
   border: none;
-  padding: 10px 16px;
   border-radius: 4px;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
   cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.create-btn:hover {
-  background-color: #3190d1;
+.create-btn:hover,
+.create-btn:focus {
+  background-color: #8f959b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+  outline: none;
 }
 
 .rooms-list {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
 }
 
 .room-card {
-  background: #f9f9f9;
-  padding: 16px;
+  background-color: rgb(17, 36, 48);
   border-radius: 6px;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 4px solid #000000;
+  box-shadow: 8px 8px 0 #000;
+
+
+}
+
+.room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
 }
 
 .room-link {
   text-decoration: none;
-  color: #333;
-  font-size: 18px;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1.2rem;
 }
 
-.room-link:hover {
+.room-link:hover,
+.room-link:focus {
   text-decoration: underline;
+  color: #3b7dc9;
+  outline: none;
 }
 
 .room-actions {
-  margin-top: 8px;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.edit-btn,
-.leave-btn {
-  background: none;
+.room-actions button {
+  background-color: #e1e7ed;
   border: none;
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.9rem;
   cursor: pointer;
-  margin-right: 8px;
-  font-size: 14px;
-  padding: 4px 8px;
+  color: #333;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
+.room-actions button:hover,
+.room-actions button:focus {
+  background-color: #d1dbe5;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* Specific buttons */
 .edit-btn {
-  color: #4caf50;
+  background-color: #f0f4fa;
+}
+.edit-btn:hover {
+  background-color: #dbe6f3;
+}
+
+.invite-btn {
+  background-color: #f0f4fa;
+}
+.invite-btn:hover {
+  background-color: #dbe6f3;
+}
+
+.manage-btn {
+  background-color: #eef6f0;
+}
+.manage-btn:hover {
+  background-color: #d3e9d7;
 }
 
 .leave-btn {
-  color: #f44336;
+  background-color: #fdecea;
+  color: #a94442;
+}
+.leave-btn:hover {
+  background-color: #f8d7da;
 }
 
+/* Loading */
 .loading {
   text-align: center;
-  font-size: 18px;
-  color: #666;
+  font-size: 1.2rem;
+  color: #4a90e2;
+  padding: 2rem;
+}
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .rooms-list {
+    grid-template-columns: 1fr;
+  }
 }

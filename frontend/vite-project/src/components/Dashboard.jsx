@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import "./Dashboard.css"; // Make sure you create this file!
+import "./Dashboard.css";
 
 export default function Dashboard() {
   const [rooms, setRooms] = useState([]);
@@ -11,9 +11,10 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/api/rooms", {
+        const res = await axios.get("http://192.168.86.22:3000/api/rooms", {
           withCredentials: true,
         });
+        console.log(res.data);
         setRooms(res.data);
       } catch (err) {
         console.error(err);
@@ -27,10 +28,10 @@ export default function Dashboard() {
   }, [navigate]);
 
   const leaveRoom = async (roomId) => {
-    await axios.delete(`http://localhost:3000/api/rooms/${roomId}/leave`, {
+    await axios.delete(`http://192.168.86.22:3000/api/rooms/${roomId}/leave`, {
       withCredentials: true,
     });
-    setRooms(rooms.filter((r) => r.room._id !== roomId));
+    setRooms(rooms.filter((r) => r.room?._id !== roomId));
   };
 
   if (loading) return <p className="loading">Loading...</p>;
@@ -39,7 +40,10 @@ export default function Dashboard() {
     <div className="dashboard-container">
       <div className="dashboard-header">
         <h1>My Rooms</h1>
-        <button className="create-btn" onClick={() => navigate("/rooms/create")}>
+        <button
+          className="create-btn"
+          onClick={() => navigate("/rooms/create")}
+        >
           + Create Room
         </button>
       </div>
@@ -47,7 +51,7 @@ export default function Dashboard() {
       <div className="rooms-list">
         {rooms.length === 0 && <p>No rooms yet. Create one to get started!</p>}
         {rooms.map((room) => (
-          <div key={room.room._id} className="room-card">
+          <div key={room?.room?._id} className="room-card">
             <h3>
               <Link to={`/rooms/${room.room._id}`} className="room-link">
                 {room.room.name}
@@ -55,13 +59,34 @@ export default function Dashboard() {
             </h3>
             <div className="room-actions">
               {(room.role === "owner" || room.role === "admin") && (
+                <>
+                  <button
+                    className="edit-btn"
+                    onClick={() => navigate(`/rooms/${room.room._id}/edit`)}
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    className="invite-btn"
+                    onClick={() =>
+                      navigate(`/invite-users/${room.room._id}`)
+                    }
+                  >
+                    📩 Invite
+                  </button>
+                </>
+              )}
+
+              {/* 🔷 Only show Manage button if user is owner */}
+              {room.role === "owner" || room.role === "admin" && (
                 <button
-                  className="edit-btn"
-                  onClick={() => navigate(`/rooms/${room.room._id}/edit`)}
+                  className="manage-btn"
+                  onClick={() => navigate(`/rooms/${room.room._id}/manage`)}
                 >
-                  ✏️ Edit
+                  👤 Manage
                 </button>
               )}
+
               <button
                 className="leave-btn"
                 onClick={() => leaveRoom(room.room._id)}

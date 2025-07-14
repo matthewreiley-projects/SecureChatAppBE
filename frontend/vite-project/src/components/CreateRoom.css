@@ -1,0 +1,56 @@
+.create-room-page {
+  height: calc(100vh - 64px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+
+.create-room-card {
+  background-color: rgb(17, 36, 48);
+  border-radius: 6px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  border: 4px solid #000000;
+  box-shadow: 8px 8px 0 #000;
+  max-width: 400px;
+  width: 100%;
+}
+
+.create-room-card h1 {
+  text-align: center;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.create-room-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.create-input,
+.create-select {
+  width: auto;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.create-btn {
+  background-color: #c4bb45;
+  color: rgb(0, 0, 0);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.create-btn:hover {
+  background-color: #8a8a8a;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}

@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import "./SearchRooms.css";
+
+export default function SearchRooms() {
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [memberships, setMemberships] = useState([]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [roomsRes, membershipsRes] = await Promise.all([
+        axios.get("http://192.168.86.22:3000/api/rooms/public/search", {
+          withCredentials: true,
+        }),
+        axios.get("http://192.168.86.22:3000/api/users/account/memberships", {
+          withCredentials: true,
+        })
+      ]);
+      setRooms(roomsRes.data);
+      setMemberships(membershipsRes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleJoin = async (roomId) => {
+    try {
+      await axios.post(
+        `http://192.168.86.22:3000/api/rooms/${roomId}/join/room`,
+        {},
+        { withCredentials: true }
+      );
+      fetchData();
+      alert("Join request sent! Waiting for owner approval.");
+    } catch (err) {
+      console.error(err);
+      alert("Could not send join request.");
+    }
+  };
+
+  const filteredRooms = rooms.filter((room) =>
+    room.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const getRoomStatus = (roomId) => {
+    const membership = memberships.find(m => m.room === roomId);
+    if (!membership) return "none";
+    if (membership.pending) return "pending";
+    return "member";
+  };
+
+  if (loading) return <p>Loading...</p>;
+
+  return (
+    <div className="search-rooms-page">
+      <div className="search-rooms-card">
+        <h2>Search Rooms</h2>
+
+        <input
+          type="text"
+          placeholder="Search rooms by name..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="search-input"
+        />
+
+        <ul className="rooms-list">
+          {filteredRooms.map((room) => {
+            const status = getRoomStatus(room._id);
+            return (
+              <li key={room._id} className="room-item">
+                <div>
+                  <strong>{room.name}</strong> — Owner: {room.owner?.username}
+                </div>
+
+                <div>
+                  {status === "member" && (
+                    <span className="status member">✔ You are a member</span>
+                  )}
+                  {status === "pending" && (
+                    <span className="status pending">⌛ Request pending</span>
+                  )}
+                  {status === "none" && (
+                    <button
+                      onClick={() => handleJoin(room._id)}
+                      className="join-btn"
+                    >
+                      Join
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {filteredRooms.length === 0 && <p>No rooms found.</p>}
+      </div>
+    </div>
+  );
+}

@@ -2,13 +2,14 @@ const express = require("express");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const Membership = require("../models/Membership");
 
 const router = express.Router();
 
 // Update username
 router.post("/username", auth, async (req, res) => {
   const { username } = req.body;
-  await User.findByIdAndUpdate(req.user.id, { username });
+  await User.findByIdAndUpdate(req.user._id, { username });
   res.json({ message: "Username updated" });
 });
 
@@ -20,8 +21,7 @@ router.get('/username/:username', async (req, res) => {
 
 // GET /api/users/me
 router.get("/me", auth, async (req, res) => {
-  console.log(req.user.user._id)
-  const user = await User.findById(req.user.user._id).exec();
+  const user = await User.findById(req.user._id).exec();
   if (!user) return res.status(404).json({ error: "User not found" });
   res.json(user);
 });
@@ -34,7 +34,7 @@ router.put("/me", auth, async (req, res) => {
   }
 
   // find the current user
-  const user = await User.findById(req.user.user._id);
+  const user = await User.findById(req.user._id);
   if (!user) {
     return res.status(404).json({ error: "User not found" });
   }
@@ -60,6 +60,21 @@ router.put("/me", auth, async (req, res) => {
   }).json({ message: "Username updated", username: user.username });
 });
 
+router.get("/search", auth, async (req, res) => {
+  const query = req.query.query;
+  if (!query) return res.json([]);
+
+  const users = await User.find({
+    username: { $regex: query, $options: "i" }
+  }).limit(10);
+
+  res.json(users);
+});
+
+router.get("/account/memberships", auth, async (req, res) => {
+  const memberships = await Membership.find({ user: req.user._id });
+  res.json(memberships);
+});
 
 
 
