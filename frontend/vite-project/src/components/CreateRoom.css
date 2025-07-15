@@ -54,3 +54,11 @@
   background-color: #8a8a8a;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
 }
+
+.create-error {
+  color: #e74c3c;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+

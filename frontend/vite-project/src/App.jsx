@@ -34,9 +34,10 @@ function Navbar() {
         {isAuthenticated && (
           <div className="nav-links">
             <Link to="/">Dashboard</Link>
-            <Link to="/profile">Profile</Link>
             <Link to="/rooms/create">Create Room</Link>
             <Link to="/user-invites">Invites</Link>
+            <Link to="/search-rooms">Search Rooms</Link>
+            <Link to="/profile">Profile</Link>
             <button onClick={handleLogout} style={{ marginLeft: "1rem" }}>🚪 Logout</button>
           </div>
         )}
@@ -64,7 +65,16 @@ function App() {
       />
 
       <Route
-        path="/rooms/:id"
+        path="/search-rooms"
+        element={
+          <ProtectedRoute>
+            <SearchRooms />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/rooms/:id/:roomName"
         element={
           <ProtectedRoute>
             <RoomChat />
@@ -111,14 +121,6 @@ function App() {
         element={
           <ProtectedRoute>
             <ManageRoom />
-          </ProtectedRoute>
-        } 
-      />
-      <Route
-        path="/search/rooms"
-        element={
-          <ProtectedRoute>
-            <SearchRooms />
           </ProtectedRoute>
         } 
       />

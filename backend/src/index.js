@@ -10,10 +10,13 @@ const userRoutes = require("./routes/users");
 const Message = require("./models/Message");
 const cookieParser = require("cookie-parser");
 const cookie = require("cookie");
+const User = require("./models/User");
 const allowedOrigins = [
   'http://localhost:5173',
   'http://192.168.86.22:5173'  // replace with your VM’s actual IP
 ];
+
+const roomUsers = new Map(); // roomId => Set of userIds
 
 const app = express();
 const server = http.createServer(app);
@@ -76,30 +79,55 @@ io.use((socket, next) => {
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
-  socket.on("joinRoom", (roomId) => {
+  socket.on("joinRoom", async (roomId) => {
     socket.join(roomId);
+
+    if (!roomUsers.has(roomId)) {
+      roomUsers.set(roomId, new Map());
+    }
+
+    const userId = socket.user._id;
+
+    // fetch user from db (or cache later if you want)
+    const user = await User.findById(userId).select("_id username");
+
+    roomUsers.get(roomId).set(userId.toString(), user);
+
+    emitOnlineUsers(roomId);
   });
 
-  socket.on("chatMessage", async ({ roomId, message, userId }) => {
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+
+    // Remove user from all rooms they were in
+    for (const [roomId, users] of roomUsers.entries()) {
+      users.delete(socket.user._id.toString());
+      emitOnlineUsers(roomId);
+    }
+  });
+
+  async function emitOnlineUsers(roomId) {
+    const users = Array.from(roomUsers.get(roomId)?.values() || []);
+    io.to(roomId).emit("onlineUsers", users);
+  }
+
+  socket.on("chatMessage", async ({ roomId, message }) => {
     const msg = await Message.create({
       room: roomId,
       content: message,
-      user: socket.user
+      user: socket.user,
     });
 
-  const response = {
-    id: msg._id,             // or msg.id depending on your DB
-    room: msg.room,
-    content: msg.content,
-    user: msg.user,
-    createdAt: msg.createdAt,
-    username: socket.user.username
-    // you can also add more fields here
-  };
+    await msg.populate("user");
 
-    io.to(roomId).emit("chatMessage", response);
+    io.to(roomId).emit("chatMessage", {
+      _id: msg._id,
+      room: msg.room,
+      content: msg.content,
+      user: msg.user,
+      createdAt: msg.createdAt,
+    });
   });
-
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.id);
   });

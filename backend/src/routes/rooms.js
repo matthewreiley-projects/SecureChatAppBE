@@ -20,19 +20,38 @@ module.exports = (io) => {
     const { name, description, visibility } = req.body;
 
     if (!name) {
-      return res.status(400).json({ error: "Name and visibility are required" });
+      return res.status(400).json({ error: "Room name is required" });
     }
-    const room = await Room.create({
-      name: name.trim(),
-      description: description?.trim() || "",
-      visibility,
-      owner: req.user._id
-    });
 
-    await Membership.create({ user: req.user._id, room: room._id, role: "admin" });
+    try {
+      // count rooms owned by this user
+      const ownedCount = await Room.countDocuments({ owner: req.user._id });
 
-    res.json(room);
+      if (ownedCount >= 24) {
+        return res.status(400).json({ error: "You have reached the maximum limit of 24 rooms." });
+      }
+
+      const room = await Room.create({
+        name: name.trim(),
+        description: description?.trim() || "",
+        visibility,
+        owner: req.user._id,
+      });
+
+      await Membership.create({
+        user: req.user._id,
+        room: room._id,
+        role: "admin",
+      });
+
+      res.json(room);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Server error" });
+    }
   });
+
+
 
   router.get("/invites", auth, async (req, res) => {
     const invites = await Membership.find({ user: req.user._id, pending: true }).populate("room");
@@ -156,10 +175,18 @@ module.exports = (io) => {
     }
   });
 
-  // Get messages
+  // GET /api/rooms/:id/messages?skip=0&limit=20
   router.get("/:id/messages", auth, async (req, res) => {
-    const messages = await Message.find({ room: req.params.id }).populate("user");
-    res.json(messages);
+    const skip = parseInt(req.query.skip) || 0;
+    const limit = parseInt(req.query.limit) || 20;
+
+    const messages = await Message.find({ room: req.params.id })
+      .sort({ createdAt: -1 })      // newest first
+      .skip(skip)
+      .limit(limit)
+      .populate("user");
+
+    res.json(messages.reverse()); // oldest first so chat flows downward
   });
 
   router.post("/:id/join/room", auth, async (req, res) => {
@@ -184,6 +211,16 @@ module.exports = (io) => {
 
     res.json({ message: "Joined the room!" });
   });
+
+  router.get("/:id/members/room", auth, async (req, res) => {
+    const room = await Room.findById(req.params.id).populate("members"); 
+    console.log(room);// or however you store members
+    res.json(room.members.map(m => ({
+      _id: m._id,
+      username: m.username
+    })));
+  });
+
 
   router.post("/:id/decline/invites/user", auth, async (req, res) => {
     const roomId = req.params.id;
