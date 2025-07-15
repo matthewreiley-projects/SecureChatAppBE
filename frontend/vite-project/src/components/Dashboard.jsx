@@ -17,7 +17,11 @@ export default function Dashboard() {
         const res = await axios.get("http://192.168.86.22:3000/api/rooms", {
           withCredentials: true,
         });
-        setRooms(res.data);
+        // ✅ filter out non-accepted memberships
+        const acceptedRooms = res.data.filter(
+          (membership) => membership.status === "accepted"
+        );
+        setRooms(acceptedRooms);
       } catch (err) {
         console.error(err);
         navigate("/login");
@@ -62,7 +66,10 @@ export default function Dashboard() {
         {paginatedRooms.map((room) => (
           <div key={room?.room?._id} className="room-card">
             <h3>
-              <Link to={`/rooms/${room.room._id}/${room.room.name}`} className="room-link">
+              <Link
+                to={`/rooms/${room.room._id}/${room.room.name}`}
+                className="room-link"
+              >
                 {room.room.name}
               </Link>
             </h3>
@@ -83,15 +90,13 @@ export default function Dashboard() {
                   >
                     📩 Invite
                   </button>
+                  <button
+                    className="manage-btn"
+                    onClick={() => navigate(`/rooms/${room.room._id}/manage`)}
+                  >
+                    👤 Manage
+                  </button>
                 </>
-              )}
-              {room.role === "owner" || room.role === "admin" && (
-                <button
-                  className="manage-btn"
-                  onClick={() => navigate(`/rooms/${room.room._id}/manage`)}
-                >
-                  👤 Manage
-                </button>
               )}
 
               <button

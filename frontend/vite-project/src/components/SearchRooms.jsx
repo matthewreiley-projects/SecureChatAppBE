@@ -19,9 +19,9 @@ export default function SearchRooms() {
         axios.get("http://192.168.86.22:3000/api/rooms/public/search", {
           withCredentials: true,
         }),
-        axios.get("http://192.168.86.22:3000/api/users/account/memberships", {
+        axios.get("http://192.168.86.22:3000/api/rooms", {
           withCredentials: true,
-        })
+        }),
       ]);
       setRooms(roomsRes.data);
       setMemberships(membershipsRes.data);
@@ -52,10 +52,11 @@ export default function SearchRooms() {
   );
 
   const getRoomStatus = (roomId) => {
-    const membership = memberships.find(m => m.room === roomId);
+    const membership = memberships.find(m => m.room._id === roomId);
     if (!membership) return "none";
-    if (membership.pending) return "pending";
-    return "member";
+    if (membership.status === "pending") return "pending";
+    if (membership.status === "accepted") return "member";
+    return "none";
   };
 
   if (loading) return <p>Loading...</p>;
@@ -94,7 +95,7 @@ export default function SearchRooms() {
                       onClick={() => handleJoin(room._id)}
                       className="join-btn"
                     >
-                      Join
+                      Request to Join
                     </button>
                   )}
                 </div>
