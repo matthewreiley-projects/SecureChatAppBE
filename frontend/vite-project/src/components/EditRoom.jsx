@@ -10,7 +10,7 @@ export default function EditRoom() {
 
   useEffect(() => {
     axios
-      .get(`http://192.168.86.22:3000/api/rooms/${id}`, {
+      .get(`https://192.168.86.22:3000/api/rooms/${id}`, {
         withCredentials: true,
       })
       .then((res) => {
@@ -21,7 +21,7 @@ export default function EditRoom() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await axios.put(`http://192.168.86.22:3000/api/rooms/${id}`, room, {
+    await axios.put(`https://192.168.86.22:3000/api/rooms/${id}`, room, {
       withCredentials: true,
     });
     navigate("/");

@@ -9,7 +9,7 @@ export default function Profile() {
   const [newUsername, setNewUsername] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
-    axios.get("http://192.168.86.22:3000/api/users/me", { withCredentials: true })
+    axios.get("https://192.168.86.22:3000/api/users/me", { withCredentials: true })
       .then(res => {
         setUsername(res.data.username);
         setNewUsername(res.data.username);
@@ -24,7 +24,7 @@ export default function Profile() {
   }, [navigate]);
 
   const saveUsername = () => {
-    axios.put("http://192.168.86.22:3000/api/users/me", { username: newUsername }, { withCredentials: true })
+    axios.put("https://192.168.86.22:3000/api/users/me", { username: newUsername }, { withCredentials: true })
       .then(() => {
         setUsername(newUsername);
         setEditing(false);

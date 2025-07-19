@@ -13,7 +13,7 @@ export default function InvitePage() {
     if (!query.trim()) return;
 
     const res = await axios.get(
-      `http://192.168.86.22:3000/api/users/search?query=${query}`,
+      `https://192.168.86.22:3000/api/users/search?query=${query}`,
       { withCredentials: true }
     );
     setResults(res.data);
@@ -22,7 +22,7 @@ export default function InvitePage() {
   const inviteUser = async (userId) => {
     try {
       const res = await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${roomId}/invite`,
+        `https://192.168.86.22:3000/api/rooms/${roomId}/invite`,
         { userId },
         { withCredentials: true }
       );

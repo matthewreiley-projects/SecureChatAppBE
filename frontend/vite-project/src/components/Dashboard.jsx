@@ -14,7 +14,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const res = await axios.get("http://192.168.86.22:3000/api/rooms", {
+        const res = await axios.get("https://192.168.86.22:3000/api/rooms", {
           withCredentials: true,
         });
         // ✅ filter out non-accepted memberships
@@ -34,7 +34,7 @@ export default function Dashboard() {
   }, [navigate]);
 
   const leaveRoom = async (roomId) => {
-    await axios.delete(`http://192.168.86.22:3000/api/rooms/${roomId}/leave`, {
+    await axios.delete(`https://192.168.86.22:3000/api/rooms/${roomId}/leave`, {
       withCredentials: true,
     });
     setRooms(rooms.filter((r) => r.room?._id !== roomId));

@@ -19,7 +19,7 @@ function Navbar() {
 
   const handleLogout = async () => {
     try {
-      await axios.post("http://192.168.86.22:3000/api/auth/logout", {}, {
+      await axios.post("https://192.168.86.22:3000/api/auth/logout", {}, {
         withCredentials: true,
       });
       window.location.href = "/";  // reload page to reset state

@@ -16,10 +16,10 @@ export default function SearchRooms() {
     setLoading(true);
     try {
       const [roomsRes, membershipsRes] = await Promise.all([
-        axios.get("http://192.168.86.22:3000/api/rooms/public/search", {
+        axios.get("https://192.168.86.22:3000/api/rooms/public/search", {
           withCredentials: true,
         }),
-        axios.get("http://192.168.86.22:3000/api/rooms", {
+        axios.get("https://192.168.86.22:3000/api/rooms", {
           withCredentials: true,
         }),
       ]);
@@ -35,7 +35,7 @@ export default function SearchRooms() {
   const handleJoin = async (roomId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${roomId}/join/room`,
+        `https://192.168.86.22:3000/api/rooms/${roomId}/join/room`,
         {},
         { withCredentials: true }
       );

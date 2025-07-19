@@ -1,25 +1,32 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const http = require("http");
 const jwt = require('jsonwebtoken');
 const { Server } = require("socket.io");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
 const Message = require("./models/Message");
+const Room = require("./models/Room");
 const cookieParser = require("cookie-parser");
 const cookie = require("cookie");
 const User = require("./models/User");
+const fs = require('fs');
+const https = require('https');
 const allowedOrigins = [
-  'http://localhost:5173',
-  'http://192.168.86.22:5173'  // replace with your VM’s actual IP
+  'https://localhost:5173',
+  'https://192.168.86.22:5173'  // replace with your VM’s actual IP
 ];
 
 const roomUsers = new Map(); // roomId => Set of userIds
 
 const app = express();
-const server = http.createServer(app);
+const options = {
+  key: fs.readFileSync('certs/localhost+2-key.pem'),
+  cert: fs.readFileSync('certs/localhost+2.pem')
+};
+const server = https.createServer(options, app);
+
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins, // frontend origin - no wildcard
@@ -94,6 +101,31 @@ io.on("connection", (socket) => {
     roomUsers.get(roomId).set(userId.toString(), user);
 
     emitOnlineUsers(roomId);
+
+    
+    // 🔑 Fetch the room and emit current key + version for this user
+    const room = await Room.findById(roomId);
+
+    if (room) {
+      //console.log("Room keys: " + room.keys)
+      const userKeys = [];
+      for (const k of room.keys) {
+        const encKey = k.encryptedKeys.get(userId.toString());
+
+        if (encKey) {
+          userKeys.push({
+            version: k.version,
+            encryptedKey: encKey
+          });
+        }
+      }
+
+      socket.emit("roomKeys", {
+        roomId,
+        keys: userKeys  // all versions the user can decrypt
+      });
+    }
+
   });
 
   socket.on("disconnect", () => {
@@ -111,11 +143,18 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("onlineUsers", users);
   }
 
-  socket.on("chatMessage", async ({ roomId, message }) => {
+  socket.on("chatMessage", async ({ roomId, message, iv }) => {
+    if (!message || !iv) {
+      console.error("Missing encrypted message or IV");
+      return;
+    }
+  const room = await Room.findById(roomId);
     const msg = await Message.create({
       room: roomId,
       content: message,
+      iv: iv,
       user: socket.user,
+      keyVersion: room.currentKeyVersion  // NEW
     });
 
     await msg.populate("user");
@@ -123,21 +162,22 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("chatMessage", {
       _id: msg._id,
       room: msg.room,
-      content: msg.content,
+      content: msg.content,  // still encrypted
+      iv: msg.iv,
       user: msg.user,
       createdAt: msg.createdAt,
+      keyVersion: msg.keyVersion  // 👈 include this!
     });
   });
-  socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
-  });
+
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-const roomRoutes = require("./routes/rooms")(io);
+const roomRoutes = require("./routes/rooms")(io, roomUsers);
 app.use("/api/rooms", roomRoutes);
 
+// start the HTTPS server
 server.listen(3000, '0.0.0.0', () => {
-  console.log("Server running on http://0.0.0.0:3000");
+  console.log("Server running on https://0.0.0.0:3000");
 });

@@ -9,7 +9,7 @@ export default function InvitesPage() {
 
   const fetchInvites = async () => {
     try {
-      const res = await axios.get(`http://192.168.86.22:3000/api/rooms/invites`, {
+      const res = await axios.get(`https://192.168.86.22:3000/api/rooms/invites`, {
         withCredentials: true,
       });
       setInvites(res.data);
@@ -24,7 +24,7 @@ export default function InvitesPage() {
   const acceptInvite = async (roomId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/invites/${roomId}/accept`,
+        `https://192.168.86.22:3000/api/rooms/invites/${roomId}/accept`,
         {},
         { withCredentials: true }
       );
@@ -39,7 +39,7 @@ export default function InvitesPage() {
   const declineInvite = async (roomId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${roomId}/decline/invites/user`,
+        `https://192.168.86.22:3000/api/rooms/${roomId}/decline/invites/user`,
         {},
         { withCredentials: true }
       );

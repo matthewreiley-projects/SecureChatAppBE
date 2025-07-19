@@ -14,19 +14,19 @@ export default function ManageRoom() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const roomRes = await axios.get(`http://192.168.86.22:3000/api/rooms/${id}`, {
+        const roomRes = await axios.get(`https://192.168.86.22:3000/api/rooms/${id}`, {
           withCredentials: true,
         });
-        console.log(roomRes)
+
         setParticipants(roomRes.data.participants || []);
         setOwnerId(roomRes.data.owner._id);
 
-        const meRes = await axios.get(`http://192.168.86.22:3000/api/users/me`, {
+        const meRes = await axios.get(`https://192.168.86.22:3000/api/users/me`, {
           withCredentials: true,
         });
         setMe(meRes.data._id);
 
-        const reqRes = await axios.get(`http://192.168.86.22:3000/api/rooms/${id}/requests`, {
+        const reqRes = await axios.get(`https://192.168.86.22:3000/api/rooms/${id}/requests`, {
           withCredentials: true,
         });
         setRequests(reqRes.data);
@@ -42,7 +42,7 @@ export default function ManageRoom() {
   const kickUser = async (userId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${id}/kick/${userId}`,
+        `https://192.168.86.22:3000/api/rooms/${id}/kick/${userId}`,
         {},
         { withCredentials: true }
       );
@@ -56,7 +56,7 @@ export default function ManageRoom() {
   const acceptRequest = async (userId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${id}/requests/${userId}/accept`,
+        `https://192.168.86.22:3000/api/rooms/${id}/requests/${userId}/accept`,
         {},
         { withCredentials: true }
       );
@@ -71,7 +71,7 @@ export default function ManageRoom() {
   const denyRequest = async (userId) => {
     try {
       await axios.post(
-        `http://192.168.86.22:3000/api/rooms/${id}/requests/${userId}/deny`,
+        `https://192.168.86.22:3000/api/rooms/${id}/requests/${userId}/deny`,
         {},
         { withCredentials: true }
       );

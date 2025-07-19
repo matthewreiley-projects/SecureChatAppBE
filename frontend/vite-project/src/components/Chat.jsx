@@ -1,7 +1,7 @@
 import io from "socket.io-client";
 import { useEffect, useState } from "react";
 
-const socket = io("http://192.168.86.22:3000");
+const socket = io("https://192.168.86.22:3000");
 
 export default function Chat() {
   const [messages, setMessages] = useState([]);

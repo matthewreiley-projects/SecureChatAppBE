@@ -17,9 +17,9 @@ router.get("/nonce", (req, res) => {
 
 // Login
 router.post("/login", async (req, res) => {
-  const { address, signature } = req.body;
-  const nonce = nonces.get(address);
+  const { address, signature, publicKey } = req.body;
 
+  const nonce = nonces.get(address);
   const recovered = verifyMessage(nonce, signature);
   if (recovered.toLowerCase() !== address.toLowerCase()) {
     return res.status(401).json({ error: "Invalid signature" });
@@ -29,20 +29,28 @@ router.post("/login", async (req, res) => {
   if (!user) {
     user = await User.create({ 
       address,
-      username: `user_${address.slice(2, 6)}`
-     });
+      username: `user_${address.slice(2, 6)}`,
+      publicKey: JSON.stringify(req.body.publicKey), // Save public key
+    });
+  } else {
+    // Optional: update if public key changed
+    const publicKeyStr = JSON.stringify(publicKey);
+    if (user.publicKey !== publicKeyStr) {
+      user.publicKey = publicKeyStr;
+      await user.save();
+    }
   }
 
   const token = jwt.sign({ user: user }, process.env.JWT_SECRET, { expiresIn: "1h" });
-  
-  // 🍪 set the token as HttpOnly cookie
+
   res.cookie("token", token, {
     httpOnly: true,
-    secure: false,   // set to true in production (HTTPS)
+    secure: false,
     sameSite: "lax",
-    maxAge: 3600000  // 1 hour
+    maxAge: 3600000
   }).json({ message: "Logged in!" });
 });
+
 
 router.post("/logout", (req, res) => {
   res.clearCookie("token").json({ message: "Logged out!" });

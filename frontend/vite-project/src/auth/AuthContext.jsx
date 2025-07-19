@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await axios.get("http://192.168.86.22:3000/api/auth/me/check", {
+        const res = await axios.get("https://192.168.86.22:3000/api/auth/me/check", {
           withCredentials: true,
         });
         setIsAuthenticated(true);

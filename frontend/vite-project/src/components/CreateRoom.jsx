@@ -16,7 +16,7 @@ export default function CreateRoom() {
 
     try {
       await axios.post(
-        "http://192.168.86.22:3000/api/rooms",
+        "https://192.168.86.22:3000/api/rooms",
         {
           name,
           description,
