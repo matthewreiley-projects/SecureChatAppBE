@@ -6,6 +6,7 @@ const { Server } = require("socket.io");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
+const friendRoutes = require("./routes/friends");
 const Message = require("./models/Message");
 const Room = require("./models/Room");
 const cookieParser = require("cookie-parser");
@@ -50,7 +51,6 @@ app.use(cors({
 
 app.use(express.json());
 app.use(cookieParser());
-
 
 
 io.use((socket, next) => {
@@ -176,6 +176,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 const roomRoutes = require("./routes/rooms")(io, roomUsers);
 app.use("/api/rooms", roomRoutes);
+app.use("/api/friends", friendRoutes);
 
 // start the HTTPS server
 server.listen(3000, '0.0.0.0', () => {

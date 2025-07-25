@@ -5,7 +5,7 @@
   font-weight: 400;
 
   color-scheme: light;
-  color: #2f2f2f;
+
 
 
   font-synthesis: none;
@@ -87,7 +87,7 @@ button:focus-visible {
 .loading {
   text-align: center;
   font-size: 1.2rem;
-  color: var(--accent-color);
+
   padding: 2rem;
 }
 

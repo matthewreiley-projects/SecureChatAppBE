@@ -46,7 +46,14 @@ export default function Dashboard() {
     currentPage * ROOMS_PER_PAGE
   );
 
-  if (loading) return <p className="loading">Loading...</p>;
+  if (loading) {
+    return (
+      <div className="dashboard-loading-screen">
+        <div className="spinner" />
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">

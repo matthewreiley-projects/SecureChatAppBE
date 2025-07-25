@@ -33,6 +33,7 @@ html, body {
 }
 
 /* Navbar */
+/* Navbar base */
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -40,8 +41,7 @@ html, body {
   background-color: var(--accent-color);
   padding: 0.75rem 1.5rem;
   color: rgb(253, 253, 253);
-  box-shadow: none; /* Removed box shadow */
-  border-bottom: none; /* Remove any border */
+  position: relative;
 }
 
 /* Logo */
@@ -57,16 +57,17 @@ html, body {
   opacity: 0.85;
 }
 
-/* Nav Links Container */
+/* Nav Links container */
 .nav-links {
   display: flex;
   align-items: center;
+  gap: 1rem;
 }
 
-/* Links styled as buttons */
-.nav-links a {
-  margin-left: 1rem;
-  padding: 0.4rem 0.8rem;
+/* Links */
+.nav-links a,
+.nav-links button.logout-btn {
+  padding: 0.4rem 1rem;
   background-color: #ffffff;
   color: rgb(17, 36, 48);
   font-weight: 600;
@@ -74,55 +75,88 @@ html, body {
   border: 2px solid black;
   text-decoration: none;
   box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
+  cursor: pointer;
   transition: background-color 0.3s ease, box-shadow 0.2s ease;
-  display: inline-block;
+  font: inherit;
 }
 
 .nav-links a:hover,
-.nav-links a:focus {
+.nav-links a:focus,
+.nav-links button.logout-btn:hover,
+.nav-links button.logout-btn:focus {
   background-color: rgb(196, 187, 69);
   box-shadow: 0 4px 12px rgba(196, 187, 69, 0.6);
   outline: none;
   text-decoration: none;
 }
 
-/* Buttons styled similarly to links */
-.nav-links button {
-  margin-left: 1rem;
-  padding: 0.4rem 0.8rem;
-  background-color: #ffffff;
-  border: 2px solid black;
-  color: rgb(17, 36, 48);
-  font-weight: 600;
-  border-radius: 6px;
+/* Hamburger toggle button - hidden on desktop */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 30px;
+  height: 24px;
+  background: transparent;
+  border: none;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
-  transition: background-color 0.3s ease, box-shadow 0.2s ease;
-  font: inherit;
-  text-decoration: none;
+  padding: 0;
+  box-sizing: border-box;
+  z-index: 10;
 }
 
-.nav-links button:hover,
-.nav-links button:focus {
-  background-color: #feffff;
-  box-shadow: 0 4px 12px rgba(53, 122, 189, 0.6);
-  outline: none;
+.nav-toggle:focus {
+  outline: 2px solid rgb(196, 187, 69);
+  outline-offset: 2px;
 }
 
-/* Responsive Navbar */
-@media (max-width: 600px) {
-  .navbar {
+.hamburger {
+  width: 30px;
+  height: 3px;
+  background-color: white;
+  border-radius: 2px;
+  transition: all 0.3s linear;
+}
+
+@media (max-width: 1033px) {
+  .nav-toggle {
+    display: flex;
+  }
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: rgba(30, 48, 59, 0.877);
     flex-direction: column;
     align-items: flex-start;
+
+    padding: 0; /* Remove padding when closed */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+
+    pointer-events: none; /* Disable interaction when closed */
   }
 
-  .nav-links {
-    flex-wrap: wrap;
-    margin-top: 0.5rem;
+  .nav-links.open {
+    padding: 1rem 1.5rem; /* Add padding back when open */
+    max-height: 500px; /* Enough height */
+    pointer-events: auto; /* Enable interaction */
   }
 
   .nav-links a,
-  .nav-links button {
-    margin: 0.25rem 0.5rem 0.25rem 0;
+  .nav-links button.logout-btn {
+    width: auto;
+    margin: 0; /* Remove margin when collapsed */
   }
 }
+
+.logo-image {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+

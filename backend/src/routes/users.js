@@ -65,7 +65,8 @@ router.get("/search", auth, async (req, res) => {
   if (!query) return res.json([]);
 
   const users = await User.find({
-    username: { $regex: query, $options: "i" }
+    username: { $regex: query, $options: "i" },
+    _id: { $ne: req.user._id } 
   }).limit(10);
 
   res.json(users);

@@ -227,7 +227,6 @@ module.exports = (io, roomUsers) => {
     }
   });
 
-
   // Edit room
   router.put("/:id", auth, async (req, res) => {
     const { name, description } = req.body;

@@ -83,3 +83,28 @@
 .decline-btn:hover {
   background-color: #c0392b;
 }
+
+.invites-card h2 {
+  margin-top: 20px;
+  font-size: 1.25rem;
+  color: #333;
+}
+
+.invite-actions button {
+  margin-left: 10px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+}
+
+.accept-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.decline-btn {
+  background-color: #f44336;
+  color: white;
+}
+

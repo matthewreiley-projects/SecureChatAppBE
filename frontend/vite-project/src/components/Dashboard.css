@@ -3,13 +3,14 @@ body {
   font-family: 'Segoe UI', Roboto, Arial, sans-serif;
   margin: 0;
   padding: 0;
-  color: #333;
+
 }
 
 .dashboard-container {
   display: flex;
   flex-direction: column;
   padding: 1rem;
+  
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -147,6 +148,36 @@ body {
   color: #4a90e2;
   padding: 2rem;
 }
+
+.dashboard-loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #111824;
+  color: #ececec;
+  text-align: center;
+  font-size: 1.2rem;
+  gap: 1rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #c4bb45;
+  border-top: 5px solid #319795;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 
 /* Mobile tweaks */
 @media (max-width: 600px) {

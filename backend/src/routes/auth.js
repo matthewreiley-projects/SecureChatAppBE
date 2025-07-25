@@ -34,10 +34,12 @@ router.post("/login", async (req, res) => {
     });
   } else {
     // Optional: update if public key changed
-    const publicKeyStr = JSON.stringify(publicKey);
+    console.log("updating key")
+    const publicKeyStr = stableStringify(publicKey);
     if (user.publicKey !== publicKeyStr) {
       user.publicKey = publicKeyStr;
       await user.save();
+      console.log("key not the same")
     }
   }
 
@@ -51,6 +53,9 @@ router.post("/login", async (req, res) => {
   }).json({ message: "Logged in!" });
 });
 
+function stableStringify(obj) {
+  return JSON.stringify(obj, Object.keys(obj).sort());
+}
 
 router.post("/logout", (req, res) => {
   res.clearCookie("token").json({ message: "Logged out!" });

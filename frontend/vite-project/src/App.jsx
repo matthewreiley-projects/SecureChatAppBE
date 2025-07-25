@@ -12,36 +12,95 @@ import { useAuth } from "./auth/AuthContext";
 import axios from "axios";
 import ManageRoom from "./components/ManageRoom";
 import SearchRooms from "./components/SearchRooms";
+import FriendsPage from "./components/FriendsPage";
 import './App.css';
+import { useState } from "react";
+
 
 function Navbar() {
   const { isAuthenticated } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
-      await axios.post("https://192.168.86.22:3000/api/auth/logout", {}, {
-        withCredentials: true,
-      });
-      window.location.href = "/";  // reload page to reset state
+      await axios.post(
+        "https://192.168.86.22:3000/api/auth/logout",
+        {},
+        { withCredentials: true }
+      );
+      window.location.href = "/"; // reload page to reset state
     } catch (err) {
       console.error("Logout failed", err);
     }
   };
 
+  const toggleMenu = () => {
+    setIsOpen((prev) => !prev);
+  };
+
   return (
-      <nav className="navbar">
-        <Link to="/" className="logo">💬 Web3Chat</Link>
-        {isAuthenticated && (
-          <div className="nav-links">
-            <Link to="/">Dashboard</Link>
-            <Link to="/rooms/create">Create Room</Link>
-            <Link to="/user-invites">Invites</Link>
-            <Link to="/search-rooms">Search Rooms</Link>
-            <Link to="/profile">Profile</Link>
-            <button onClick={handleLogout} style={{ marginLeft: "1rem" }}>🚪 Logout</button>
+    <nav className="navbar">
+      <Link to="/" className="logo">
+          <img 
+            src="/snug.png" 
+            alt="Chat App Logo" 
+            className="logo-image" 
+          />
+      </Link>
+
+      {isAuthenticated && (
+        <>
+          <button
+            className="nav-toggle"
+            aria-label="Toggle navigation"
+            onClick={toggleMenu}
+          >
+            {/* Hamburger icon */}
+            <span className="hamburger" />
+            <span className="hamburger" />
+            <span className="hamburger" />
+          </button>
+
+          <div className={`nav-links ${isOpen ? "open" : ""}`}>
+            <Link to="/" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Dashboard
+            </Link>
+            <Link to="/rooms/create" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Create Room
+            </Link>
+            <Link to="/user-invites" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Invites
+            </Link>
+            <Link to="/search-rooms" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Search Rooms
+            </Link>
+            <Link to="/profile" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Profile
+            </Link>
+            <Link to="/friends" onClick={() => setIsOpen(false)} 
+            className="logout-btn">
+              Friends
+            </Link>
+            <Link
+              to="#"
+              className="logout-btn"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLogout();
+              }}
+            >
+              🚪 Logout
+            </Link>
+
           </div>
-        )}
-      </nav>
+        </>
+      )}
+    </nav>
   );
 }
 
@@ -123,6 +182,15 @@ function App() {
             <ManageRoom />
           </ProtectedRoute>
         } 
+      />
+
+      <Route
+        path="/friends"
+        element={
+          <ProtectedRoute>
+            <FriendsPage />
+          </ProtectedRoute>
+        }
       />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
