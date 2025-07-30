@@ -21,22 +21,29 @@ export default function EditRoom() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await axios.put(`https://192.168.86.22:3000/api/rooms/${id}`, room, {
-      withCredentials: true,
-    });
-    navigate("/");
+    try {
+      await axios.put(
+        `https://192.168.86.22:3000/api/rooms/${id}`,
+        room,
+        { withCredentials: true }
+      );
+      navigate("/");
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
     <div className="edit-room-page">
       <div className="edit-room-card">
-        <h1>Edit Room</h1>
+        <h1 className="title">✏️ Edit Room</h1>
         <form onSubmit={handleSubmit} className="edit-room-form">
           <input
             value={room.name}
             onChange={(e) => setRoom({ ...room, name: e.target.value })}
             placeholder="Room Name"
             required
+            className="form-input"
           />
           <input
             value={room.description}
@@ -44,10 +51,9 @@ export default function EditRoom() {
               setRoom({ ...room, description: e.target.value })
             }
             placeholder="Room Description"
+            className="form-input"
           />
-          <button type="submit" className="save">
-            Save
-          </button>
+          <button type="submit" className="btn primary">Save Changes</button>
         </form>
       </div>
     </div>

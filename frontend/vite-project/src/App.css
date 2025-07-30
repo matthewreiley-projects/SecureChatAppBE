@@ -24,7 +24,7 @@ html, body {
 /* Logged in background */
 .logged-in {
   min-height: 100vh;
-  background-image: url('/background-on.jpg'); /* logged IN background */
+  background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -67,28 +67,25 @@ html, body {
 /* Links */
 .nav-links a,
 .nav-links button.logout-btn {
-  padding: 0.4rem 1rem;
-  background-color: #ffffff;
-  color: rgb(17, 36, 48);
-  font-weight: 600;
-  border-radius: 6px;
-  border: 2px solid black;
+  padding: 0.4rem 0.75rem;
+  background-color: transparent;
+  color: #ffffff;
+  font-weight: 500;
+  border: none;
+  border-radius: 4px;
   text-decoration: none;
-  box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
   cursor: pointer;
-  transition: background-color 0.3s ease, box-shadow 0.2s ease;
-  font: inherit;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .nav-links a:hover,
-.nav-links a:focus,
-.nav-links button.logout-btn:hover,
-.nav-links button.logout-btn:focus {
-  background-color: rgb(196, 187, 69);
-  box-shadow: 0 4px 12px rgba(196, 187, 69, 0.6);
-  outline: none;
-  text-decoration: none;
+.nav-links button.logout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #f5f5f5;
 }
+
+
+
 
 /* Hamburger toggle button - hidden on desktop */
 .nav-toggle {
@@ -112,7 +109,7 @@ html, body {
 
 .hamburger {
   width: 30px;
-  height: 3px;
+  height: 2px;
   background-color: white;
   border-radius: 2px;
   transition: all 0.3s linear;
@@ -155,8 +152,12 @@ html, body {
 }
 
 .logo-image {
-  height: 40px;
-  width: auto;
-  display: block;
+  height: 32px;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.logo-image:hover {
+  opacity: 1;
 }
 

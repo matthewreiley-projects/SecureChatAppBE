@@ -8,55 +8,68 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [newUsername, setNewUsername] = useState("");
   const navigate = useNavigate();
+
   useEffect(() => {
-    axios.get("https://192.168.86.22:3000/api/users/me", { withCredentials: true })
-      .then(res => {
+    axios
+      .get("https://192.168.86.22:3000/api/users/me", { withCredentials: true })
+      .then((res) => {
         setUsername(res.data.username);
         setNewUsername(res.data.username);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(err);
-        if (err.response?.status === 401) {
-          // user is not logged in -> redirect to login
-          navigate("/login");
-        }
+        if (err.response?.status === 401) navigate("/login");
       });
   }, [navigate]);
 
   const saveUsername = () => {
-    axios.put("https://192.168.86.22:3000/api/users/me", { username: newUsername }, { withCredentials: true })
+    axios
+      .put(
+        "https://192.168.86.22:3000/api/users/me",
+        { username: newUsername },
+        { withCredentials: true }
+      )
       .then(() => {
         setUsername(newUsername);
         setEditing(false);
       })
-      .catch(err => console.error(err));
+      .catch(console.error);
   };
 
   return (
     <div className="profile-page">
       <div className="profile-card">
-        <h1>Profile</h1>
+        <h1 className="profile-title">🧑‍💻 Profile</h1>
 
         {editing ? (
           <>
-            <input 
+            <input
               className="profile-input"
-              value={newUsername} 
-              onChange={e => setNewUsername(e.target.value)} 
+              value={newUsername}
+              onChange={(e) => setNewUsername(e.target.value)}
+              placeholder="Enter new username"
             />
             <div className="profile-actions">
-              <button onClick={saveUsername} className="save-btn">Save</button>
-              <button onClick={() => setEditing(false)} className="cancel-btn">Cancel</button>
+              <button onClick={saveUsername} className="btn save">
+                Save
+              </button>
+              <button onClick={() => setEditing(false)} className="btn cancel">
+                Cancel
+              </button>
             </div>
           </>
         ) : (
           <>
-            <p className="username-display">Username: <strong>{username}</strong></p>
-            <button onClick={() => setEditing(true)} className="edit-btn">Edit Username</button>
+            <p className="username-display">
+              <span className="label">Username:</span>{" "}
+              <strong className="username">{username}</strong>
+            </p>
+            <button onClick={() => setEditing(true)} className="btn edit">
+              ✏️ Edit Username
+            </button>
           </>
         )}
       </div>
     </div>
   );
-
 }

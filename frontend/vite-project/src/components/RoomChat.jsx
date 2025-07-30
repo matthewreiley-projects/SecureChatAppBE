@@ -1,11 +1,13 @@
-import { useEffect, useState, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useEffect, useState, useRef, useCallback } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import io from "socket.io-client";
 import axios from "axios";
 import "./RoomChat.css";
 
 export default function RoomChat() {
   const { id, roomName } = useParams();
+  const navigate = useNavigate();
+
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [socket, setSocket] = useState(null);
@@ -13,22 +15,35 @@ export default function RoomChat() {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [keysByVersion, setKeysByVersion] = useState(new Map());
   const [room, setRoom] = useState(null);
-  const keysByVersionRef = useRef(new Map());
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
+  const keysByVersionRef = useRef(new Map());
   const messagesEndRef = useRef();
+  const messagesContainerRef = useRef();
+  const loadingMoreRef = useRef(false);
 
   useEffect(() => {
     let s;
 
     const initRoom = async () => {
       try {
-        const userRes = await axios.get("https://192.168.86.22:3000/api/users/me", { withCredentials: true });
+        const userRes = await axios.get(
+          "https://192.168.86.22:3000/api/users/me",
+          { withCredentials: true }
+        );
         setMe(userRes.data._id);
 
-        const roomRes = await axios.get(`https://192.168.86.22:3000/api/rooms/${id}`, { withCredentials: true });
+        const roomRes = await axios.get(
+          `https://192.168.86.22:3000/api/rooms/${id}`,
+          { withCredentials: true }
+        );
         setRoom(roomRes.data);
 
-        await fetchMessages(new Map()); // for now — will replace keys when socket sends
+        setMessages([]);
+        setHasMore(true);
+
+        await fetchMessages(new Map(), 0, false);
 
         s = io("https://192.168.86.22:3000", {
           withCredentials: true,
@@ -40,31 +55,23 @@ export default function RoomChat() {
           s.emit("joinRoom", id);
         });
 
-        s.on("connect_error", err => {
+        s.on("connect_error", (err) => {
           console.error("[socket] connection error:", err);
         });
 
         s.on("roomKeys", async ({ keys }) => {
           const map = new Map();
-
           for (const k of keys) {
             const decryptedKey = await decryptRoomKey(k.encryptedKey);
             map.set(k.version, decryptedKey);
           }
-
           setKeysByVersion(map);
           keysByVersionRef.current = map;
-          console.log("[socket] all room keys loaded:", Array.from(map.keys()));
-
-          // Once we have keys, re-fetch messages with correct keys
-          await fetchMessages(map);
+          await fetchMessages(map, 0, false);
         });
 
-        s.on("chatMessage", async msg => {
-          console.log("Received chatMessage:", msg);
-
+        s.on("chatMessage", async (msg) => {
           const keyForThisMsg = keysByVersionRef.current.get(msg.keyVersion);
-          console.log(keysByVersion)
           if (!keyForThisMsg) {
             msg.content = `[Unknown key version: ${msg.keyVersion}]`;
           } else {
@@ -74,40 +81,41 @@ export default function RoomChat() {
               msg.content = "[Failed to decrypt message]";
             }
           }
-
-          setMessages(prev => {
-            if (prev.some(m => m._id === msg._id)) return prev;
+          setMessages((prev) => {
+            if (prev.some((m) => m._id === msg._id)) return prev;
             return [...prev, msg];
           });
-
           scrollToBottom();
+        });
+        // For the user who got kicked:
+        s.on("youAreKicked", () => {
+          alert("You have been removed from this room.");
+          navigate("/");
+        });
+
+        // For all other users in the room:
+        s.on("userKicked", ({ userId }) => {
+          console.log("User kicked:", userId);
+          // update UI as needed, e.g. remove user from online users list
         });
 
 
-        s.on("onlineUsers", users => setOnlineUsers(users));
+        s.on("onlineUsers", (users) => setOnlineUsers(users));
 
         s.on("roomKeyUpdated", async ({ encryptedKeys, message }) => {
-          console.log("[socket] roomKeyUpdated:", message);
-
           const encryptedKeyB64 = encryptedKeys[me];
-          if (!encryptedKeyB64) {
-            console.warn("No encrypted room key for current user in roomKeyUpdated");
-            return;
-          }
+          if (!encryptedKeyB64) return;
 
           try {
             const newKey = await decryptRoomKey(encryptedKeyB64);
-
-            setKeysByVersion(prev => {
+            setKeysByVersion((prev) => {
               const map = new Map(prev);
               map.set(message.newKeyVersion, newKey);
               return map;
             });
-
-            alert("🔑 Room keys have been rotated. New key is active.");
-          } catch (err) {
-            console.error("Failed to decrypt new room key", err);
-            alert("❌ Failed to decrypt new room key. Please reload the page.");
+            alert("Room keys rotated. New key active.");
+          } catch {
+            alert("Failed to decrypt new key. Reload page.");
           }
         });
 
@@ -115,30 +123,42 @@ export default function RoomChat() {
         setSocket(s);
       } catch (err) {
         console.error("Initialization error:", err);
+
+        // 🚫 Redirect to home page if access denied
+        if (err.response?.status === 403) {
+          navigate("/");
+        }
       }
     };
 
     initRoom();
-
     return () => {
       if (s) s.disconnect();
     };
-  }, [id]);
-
+  }, [id, navigate]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const fetchMessages = async (keysMap) => {
+  const fetchMessages = async (keysMap, skip = 0, prepend = false) => {
     try {
-      const res = await axios.get(`https://192.168.86.22:3000/api/rooms/${id}/messages`, { withCredentials: true });
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+
+      const container = messagesContainerRef.current;
+      const oldScrollHeight = container?.scrollHeight;
+
+      const res = await axios.get(
+        `https://192.168.86.22:3000/api/rooms/${id}/messages?skip=${skip}&limit=20`,
+        { withCredentials: true }
+      );
+
       const decrypted = await Promise.all(
-        res.data.map(async m => {
+        res.data.map(async (m) => {
           const keyForMsg = keysMap.get(m.keyVersion);
-          if (!keyForMsg) {
+          if (!keyForMsg)
             return { ...m, content: `[Unknown key version: ${m.keyVersion}]` };
-          }
           try {
             const plaintext = await decryptMessage(m.content, m.iv, keyForMsg);
             return { ...m, content: plaintext };
@@ -147,21 +167,59 @@ export default function RoomChat() {
           }
         })
       );
-      setMessages(decrypted);
-      scrollToBottom();
+
+      if (prepend) {
+        setMessages((prev) => {
+          const deduped = decrypted.filter((m) => !prev.some((p) => p._id === m._id));
+          return [...deduped, ...prev];
+        });
+
+        setTimeout(() => {
+          const newScrollHeight = container?.scrollHeight;
+          if (container && newScrollHeight && oldScrollHeight) {
+            container.scrollTop = newScrollHeight - oldScrollHeight;
+          }
+        }, 0);
+      } else {
+        setMessages(decrypted);
+        scrollToBottom();
+      }
+
+      if (res.data.length < 20) setHasMore(false);
+
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
     } catch (e) {
       console.error("Failed to fetch/decrypt messages", e);
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
     }
   };
 
+  const handleScroll = useCallback(() => {
+    const el = messagesContainerRef.current;
+    if (!el || loadingMoreRef.current || !hasMore) return;
+
+    if (el.scrollTop < 100) {
+      loadingMoreRef.current = true;
+      fetchMessages(keysByVersionRef.current, messages.length, true).finally(() => {
+        loadingMoreRef.current = false;
+      });
+    }
+  }, [messages.length, hasMore]);
+
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
+
   const sendMessage = async () => {
     if (!input.trim() || !keysByVersion.size || !socket) return;
-
     const currentKey = keysByVersion.get(room.currentKeyVersion);
-    if (!currentKey) {
-      console.error("No current symmetric key available for sending message");
-      return;
-    }
+    if (!currentKey) return;
 
     try {
       const iv = window.crypto.getRandomValues(new Uint8Array(12));
@@ -179,7 +237,7 @@ export default function RoomChat() {
         roomId: id,
         message: ciphertextB64,
         iv: ivB64,
-        keyVersion: room.currentKeyVersion
+        keyVersion: room.currentKeyVersion,
       });
 
       setInput("");
@@ -190,8 +248,6 @@ export default function RoomChat() {
 
   const decryptRoomKey = async (encryptedKeyB64) => {
     const privateKeyJwk = JSON.parse(localStorage.getItem("privateKey"));
-    if (!privateKeyJwk) throw new Error("No private key in localStorage");
-
     const privateKey = await window.crypto.subtle.importKey(
       "jwk",
       privateKeyJwk,
@@ -199,15 +255,12 @@ export default function RoomChat() {
       false,
       ["decrypt"]
     );
-
-    const encryptedKey = Uint8Array.from(atob(encryptedKeyB64), c => c.charCodeAt(0));
-
+    const encryptedKey = Uint8Array.from(atob(encryptedKeyB64), (c) => c.charCodeAt(0));
     const decryptedKeyBuffer = await window.crypto.subtle.decrypt(
       { name: "RSA-OAEP" },
       privateKey,
       encryptedKey
     );
-
     return await window.crypto.subtle.importKey(
       "raw",
       decryptedKeyBuffer,
@@ -218,28 +271,23 @@ export default function RoomChat() {
   };
 
   const decryptMessage = async (contentB64, ivB64, key) => {
-    if (!key) throw new Error("No symmetric key available");
-
-    const ciphertext = Uint8Array.from(atob(contentB64), c => c.charCodeAt(0));
-    const iv = Uint8Array.from(atob(ivB64), c => c.charCodeAt(0));
-
+    const ciphertext = Uint8Array.from(atob(contentB64), (c) => c.charCodeAt(0));
+    const iv = Uint8Array.from(atob(ivB64), (c) => c.charCodeAt(0));
     const decryptedBuffer = await window.crypto.subtle.decrypt(
       { name: "AES-GCM", iv },
       key,
       ciphertext
     );
-
     return new TextDecoder().decode(decryptedBuffer);
   };
 
   const isOwnerOrAdmin =
-    me && room && (room.owner?._id === me || room.admins?.some(a => a._id === me));
+    me && room && (room.owner?._id === me || room.admins?.some((a) => a._id === me));
 
   return (
     <div className="chat-page">
       <div className="chat-card">
         <h2>{roomName}</h2>
-
         <div className="chat-body">
           {isOwnerOrAdmin && (
             <div className="manage-room-panel">
@@ -250,15 +298,17 @@ export default function RoomChat() {
             </div>
           )}
 
-          <div className="chat-messages">
-            {messages.map(m => {
+          <div className="chat-messages" ref={messagesContainerRef}>
+            {messages.map((m) => {
               const isMe = m.user?._id === me;
-
               const formattedTime = new Date(m.createdAt).toLocaleString(undefined, {
-                year: "numeric", month: "short", day: "numeric",
-                hour: "numeric", minute: "2-digit", hour12: true
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
               });
-
               return (
                 <div key={m._id} className={`chat-message ${isMe ? "my-message" : "other-message"}`}>
                   <div className="chat-header">
@@ -269,12 +319,15 @@ export default function RoomChat() {
                 </div>
               );
             })}
+            {loadingMore && <div className="loading">Loading older messages...</div>}
             <div ref={messagesEndRef}></div>
           </div>
 
           <div className="online-users">
-            <h3>Online Now <span className="online-light"></span></h3>
-            <ul>{onlineUsers.map(u => <li key={u._id}>{u.username}</li>)}</ul>
+            <h3>
+              Online Now <span className="online-light"></span>
+            </h3>
+            <ul>{onlineUsers.map((u) => <li key={u._id}>{u.username}</li>)}</ul>
           </div>
         </div>
 

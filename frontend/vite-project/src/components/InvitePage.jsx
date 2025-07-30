@@ -9,32 +9,45 @@ export default function InvitePage() {
   const [results, setResults] = useState([]);
   const [message, setMessage] = useState("");
   const [friendInvites, setFriendInvites] = useState([]);
+  const [suggestedFriends, setSuggestedFriends] = useState([]);
+  const [invitedUserIds, setInvitedUserIds] = useState([]);
 
-  // Fetch friend invites on mount
+  // Fetch friend invites and suggested friends on mount
   useEffect(() => {
-    const fetchFriendInvites = async () => {
+    const fetchData = async () => {
       try {
-        const res = await axios.get(
-          "https://192.168.86.22:3000/api/users/friend-invites",
-          { withCredentials: true }
-        );
-        setFriendInvites(res.data.invites || []);
+        // NOTE: Fixed the friend invites URL from `/api/users/friend-invites` to `/api/friends/friend-invites`
+        const [invitesRes, suggestedRes] = await Promise.all([
+          axios.get("https://192.168.86.22:3000/api/friends/friend-invites", {
+            withCredentials: true,
+          }),
+          axios.get(
+            `https://192.168.86.22:3000/api/friends/suggested/${roomId}`,
+            { withCredentials: true }
+          ),
+        ]);
+        setFriendInvites(invitesRes.data.invites || []);
+        setSuggestedFriends(suggestedRes.data.suggested || []);
       } catch (err) {
-        console.error("Error fetching friend invites", err);
+        console.error("Error fetching data", err);
       }
     };
 
-    fetchFriendInvites();
-  }, []);
+    fetchData();
+  }, [roomId]);
 
   const searchUsers = async () => {
     if (!query.trim()) return;
 
-    const res = await axios.get(
-      `https://192.168.86.22:3000/api/users/search?query=${query}`,
-      { withCredentials: true }
-    );
-    setResults(res.data);
+    try {
+      const res = await axios.get(
+        `https://192.168.86.22:3000/api/users/search?query=${query}`,
+        { withCredentials: true }
+      );
+      setResults(res.data || []);
+    } catch (err) {
+      console.error("Error searching users", err);
+    }
   };
 
   const inviteUser = async (userId) => {
@@ -45,35 +58,42 @@ export default function InvitePage() {
         { withCredentials: true }
       );
       setMessage(res.data.message);
+      setInvitedUserIds((prev) => [...prev, userId]);
+      setSuggestedFriends((prev) =>
+        prev.filter((user) => user._id !== userId)
+      );
+      setResults((prev) => prev.filter((user) => user._id !== userId));
     } catch (err) {
       setMessage(err.response?.data?.error || "Error inviting user");
     }
   };
 
-  const acceptFriendInvite = async (inviteId) => {
+  // IMPORTANT: Fix accept/deny URLs and param name
+  // Backend expects senderId (user _id) and routes under /api/friends/accept/:senderId
+  const acceptFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/users/friend-invites/${inviteId}/accept`,
+        `https://192.168.86.22:3000/api/friends/accept/${senderId}`,
         {},
         { withCredentials: true }
       );
       setFriendInvites((prev) =>
-        prev.filter((invite) => invite._id !== inviteId)
+        prev.filter((invite) => invite._id !== senderId)
       );
     } catch (err) {
       console.error("Error accepting invite", err);
     }
   };
 
-  const denyFriendInvite = async (inviteId) => {
+  const denyFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/users/friend-invites/${inviteId}/deny`,
+        `https://192.168.86.22:3000/api/friends/reject/${senderId}`,
         {},
         { withCredentials: true }
       );
       setFriendInvites((prev) =>
-        prev.filter((invite) => invite._id !== inviteId)
+        prev.filter((invite) => invite._id !== senderId)
       );
     } catch (err) {
       console.error("Error denying invite", err);
@@ -91,23 +111,49 @@ export default function InvitePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by username"
+            onKeyDown={(e) => e.key === "Enter" && searchUsers()}
           />
           <button onClick={searchUsers}>Search</button>
         </div>
 
-        <ul className="results-list">
-          {results.map((user) => (
-            <li key={user._id} className="result-item">
-              {user.username}
-              <button
-                className="invite-btn"
-                onClick={() => inviteUser(user._id)}
-              >
-                Invite
-              </button>
-            </li>
-          ))}
-        </ul>
+        {results.length > 0 && (
+          <ul className="results-list">
+            {results.map((user) => (
+              <li key={user._id} className="result-item">
+                {user.username}
+                <button
+                  className="invite-btn"
+                  disabled={invitedUserIds.includes(user._id)}
+                  onClick={() => inviteUser(user._id)}
+                >
+                  {invitedUserIds.includes(user._id) ? "Invited ✅" : "Invite"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {suggestedFriends.length > 0 && (
+          <>
+            <h3>Suggested Friends</h3>
+            <ul className="results-list">
+              {suggestedFriends.map((user) => (
+                <li key={user._id} className="result-item">
+                  {user.username}
+                  <button
+                    className="invite-btn"
+                    disabled={invitedUserIds.includes(user._id)}
+                    onClick={() => inviteUser(user._id)}
+                  >
+                    {invitedUserIds.includes(user._id)
+                      ? "Invited ✅"
+                      : "Invite"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {message && <p className="message">{message}</p>}
 
@@ -118,19 +164,21 @@ export default function InvitePage() {
             <ul className="results-list">
               {friendInvites.map((invite) => (
                 <li key={invite._id} className="result-item">
-                  {invite.sender?.username || "Unknown User"}
-                  <button
-                    className="accept-btn"
-                    onClick={() => acceptFriendInvite(invite._id)}
-                  >
-                    Accept
-                  </button>
-                  <button
-                    className="deny-btn"
-                    onClick={() => denyFriendInvite(invite._id)}
-                  >
-                    Deny
-                  </button>
+                  {invite.username || "Unknown User"}
+                  <div>
+                    <button
+                      className="accept-btn"
+                      onClick={() => acceptFriendInvite(invite._id)}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="deny-btn"
+                      onClick={() => denyFriendInvite(invite._id)}
+                    >
+                      Deny
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

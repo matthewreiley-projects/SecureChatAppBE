@@ -1,34 +1,42 @@
 .search-rooms-page {
-  height: calc(100vh - 64px);
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 1rem;
+  background-color: #0f141a;
+  padding: 2rem;
 }
 
 .search-rooms-card {
-  background-color: rgb(17, 36, 48);
-  border-radius: 6px;
-  padding: 1.5rem;
-  box-shadow: 8px 8px 0 #000;
-  border: 4px solid #000;
-  max-width: 600px;
+  background-color: #1a1f26;
+  padding: 2rem;
+  border-radius: 8px;
   width: 100%;
-  color: #fff;
+  max-width: 600px;
+  box-shadow: 0 0 0 1px #2e2e2e, 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .search-rooms-card h2 {
   text-align: center;
-  margin-bottom: 1rem;
+  color: #e0e0e0;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 500;
 }
 
 .search-input {
-  width: 97%;
-  padding: 0.5rem;
-  margin-bottom: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  width: 95%;
+  padding: 0.6rem 1rem;
   font-size: 1rem;
+  background-color: #12161d;
+  border: 1px solid #2f2f2f;
+  border-radius: 6px;
+  color: #e0e0e0;
+  margin-bottom: 1.5rem;
+}
+
+.search-input::placeholder {
+  color: #888;
 }
 
 .rooms-list {
@@ -38,39 +46,52 @@
 }
 
 .room-item {
+  background-color: #12161d;
+  padding: 1rem;
+  border-radius: 6px;
+  border: 1px solid #2f2f2f;
+  margin-bottom: 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.1);
-  margin-bottom: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 4px;
   font-size: 0.95rem;
+  color: #f1f1f1;
+}
+
+.room-item strong {
+  font-weight: 600;
+}
+
+.room-item small {
+  color: #888;
 }
 
 .status {
-  font-weight: bold;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .status.member {
-  color: #38b000;
+  color: #7ed957;
 }
 
 .status.pending {
-  color: #e1a100;
+  color: #f7b731;
 }
 
 .join-btn {
   background-color: #4a90e2;
   color: #fff;
   border: none;
-  border-radius: 4px;
-  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: background-color 0.3s ease;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
 .join-btn:hover {
   background-color: #357abd;
+  transform: translateY(-1px);
 }

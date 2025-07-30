@@ -1,54 +1,77 @@
 .invites-page {
-  height: calc(100vh - 64px);
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 1rem;
+  background-color: #0f141a;
+  padding: 2rem;
 }
 
 .invites-card {
-  background-color: rgb(17, 36, 48);
-  border-radius: 6px;
-  padding: 1.5rem;
-  box-shadow: 8px 8px 0 #000;
-  border: 4px solid #000;
-  max-width: 500px;
+  background-color: #1a1f26;
+  padding: 2rem;
+  border-radius: 8px;
   width: 100%;
+  max-width: 520px;
+  box-shadow: 0 0 0 1px #2e2e2e, 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .invites-card h1 {
+  font-size: 1.5rem;
+  color: #e0e0e0;
   text-align: center;
-  color: #fff;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.invites-card h2 {
+  font-size: 1.1rem;
+  color: #cccccc;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
 }
 
 .invites-message {
-  color: #38b2ac;
-  font-weight: bold;
+  background-color: rgba(60, 179, 113, 0.1);
+  color: #9ae6b4;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
   text-align: center;
   margin-bottom: 1rem;
+  font-size: 0.95rem;
 }
 
 .no-invites {
   text-align: center;
-  color: #fff;
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
 }
 
 .invites-list {
   list-style: none;
   padding: 0;
   margin: 0;
-  color: #fff;
 }
 
 .invite-item {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
-  border-radius: 4px;
+  background-color: #12161d;
+  padding: 0.9rem 1rem;
+  border-radius: 6px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 0.75rem;
+  border: 1px solid #2f2f2f;
+  transition: background-color 0.2s ease;
+}
+
+.invite-item strong {
+  color: #f1f1f1;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .invite-actions {
@@ -58,53 +81,31 @@
 
 .accept-btn,
 .decline-btn {
-  border: none;
-  border-radius: 4px;
+  font-size: 0.85rem;
   padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
+  border-radius: 6px;
+  border: none;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  font-weight: 500;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .accept-btn {
-  background-color: #38b2ac;
-  color: #fff;
+  background-color: #a0d911;
+  color: #0f0f0f;
 }
 
 .accept-btn:hover {
-  background-color: #2c7a7b;
+  background-color: #8bc034;
+  transform: translateY(-1px);
 }
 
 .decline-btn {
-  background-color: #e74c3c;
+  background-color: #ff4d4f;
   color: #fff;
 }
 
 .decline-btn:hover {
-  background-color: #c0392b;
+  background-color: #d9363e;
+  transform: translateY(-1px);
 }
-
-.invites-card h2 {
-  margin-top: 20px;
-  font-size: 1.25rem;
-  color: #333;
-}
-
-.invite-actions button {
-  margin-left: 10px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-}
-
-.accept-btn {
-  background-color: #4caf50;
-  color: white;
-}
-
-.decline-btn {
-  background-color: #f44336;
-  color: white;
-}
-
