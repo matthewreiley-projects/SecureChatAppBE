@@ -245,7 +245,17 @@ app.get("/api/health", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+const axios = require("axios");
+
+server.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
+
+  try {
+    const res = await axios.get("https://ifconfig.me/ip");
+    console.log("🔍 Railway public IP address:", res.data);
+  } catch (err) {
+    console.error("❌ Could not fetch public IP address:", err.message);
+  }
 });
+
 
