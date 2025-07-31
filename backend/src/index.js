@@ -240,6 +240,10 @@ app.use("/api/friends", friendRoutes); // Friend system routes (requests, accept
 //   console.log("Server running on https://0.0.0.0:3000");
 // });
 
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
