@@ -4,19 +4,19 @@
     "nixpacksPlan": {
       "phases": {
         "install": {
-          "cmds": ["npm install"]
+          "cmds": ["cd backend && npm install"]
         },
         "build": {
           "cmds": []
         },
         "start": {
-          "cmd": "npm start"
+          "cmd": "cd backend && npm start"
         }
       }
     }
   },
   "deploy": {
-    "startCommand": "npm start",
+    "startCommand": "cd backend && npm start",
     "healthcheckPath": "/api/health",
     "restartPolicyType": "ON_FAILURE"
   }
