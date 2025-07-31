@@ -4,10 +4,10 @@ import fs from 'fs';
 
 export default defineConfig({
   plugins: [react()],
-  server: {
-    https: {
-      key: fs.readFileSync('./certs/server.key'),
-      cert: fs.readFileSync('./certs/server.cert')
-    }
-  }
+  // server: {
+  //   https: {
+  //     key: fs.readFileSync('./certs/server.key'),
+  //     cert: fs.readFileSync('./certs/server.cert')
+  //   }
+  // }
 });
