@@ -24,8 +24,7 @@ const User = require("./models/User");
 
 // Define allowed frontend origins for CORS (use actual frontend URLs)
 const allowedOrigins = [
-  'https://localhost:5173',
-  'https://192.168.86.22:5173'  // Replace with your VM's real IP or domain
+  'https://web-chat-foyz.vercel.app'  // Replace with your VM's real IP or domain
 ];
 
 // Data structure to track online users per chat room
@@ -36,13 +35,16 @@ const roomUsers = new Map();
 const app = express();
 
 // HTTPS options: load SSL certificate and key for secure server
-const options = {
-  key: fs.readFileSync('certs/localhost+2-key.pem'),  // Private key for SSL
-  cert: fs.readFileSync('certs/localhost+2.pem')      // Public certificate
-};
+// const options = {
+//   key: fs.readFileSync('certs/localhost+2-key.pem'),  // Private key for SSL
+//   cert: fs.readFileSync('certs/localhost+2.pem')      // Public certificate
+// };
 
 // Create HTTPS server with Express app
-const server = https.createServer(options, app);
+// const server = https.createServer(options, app);
+const http = require("http");
+const server = http.createServer(app);
+
 
 // Initialize Socket.IO server on the HTTPS server with CORS configuration
 const io = new Server(server, {
@@ -234,6 +236,12 @@ app.use("/api/rooms", roomRoutes);     // Room management routes
 app.use("/api/friends", friendRoutes); // Friend system routes (requests, accept, remove, etc.)
 
 // Start HTTPS server listening on all interfaces on port 3000
-server.listen(3000, '0.0.0.0', () => {
-  console.log("Server running on https://0.0.0.0:3000");
+// server.listen(3000, '0.0.0.0', () => {
+//   console.log("Server running on https://0.0.0.0:3000");
+// });
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
+
