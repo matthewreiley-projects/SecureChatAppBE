@@ -8,9 +8,12 @@ export default function EditRoom() {
   const [room, setRoom] = useState({ name: "", description: "" });
   const navigate = useNavigate();
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "https://192.168.86.22:3000";
+
   useEffect(() => {
     axios
-      .get(`https://192.168.86.22:3000/api/rooms/${id}`, {
+      .get(`${API_BASE_URL}/api/rooms/${id}`, {
         withCredentials: true,
       })
       .then((res) => {
@@ -23,7 +26,7 @@ export default function EditRoom() {
     e.preventDefault();
     try {
       await axios.put(
-        `https://192.168.86.22:3000/api/rooms/${id}`,
+        `${API_BASE_URL}/api/rooms/${id}`,
         room,
         { withCredentials: true }
       );

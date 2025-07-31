@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./UserInvites.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://192.168.86.22:3000";
+
 export default function InvitesPage() {
   const [roomInvites, setRoomInvites] = useState([]);
   const [friendInvites, setFriendInvites] = useState([]);
@@ -12,10 +14,10 @@ export default function InvitesPage() {
   const fetchInvites = async () => {
     try {
       const [roomRes, friendRes] = await Promise.all([
-        axios.get(`https://192.168.86.22:3000/api/rooms/invites`, {
+        axios.get(`${API_BASE_URL}/api/rooms/invites`, {
           withCredentials: true,
         }),
-        axios.get(`https://192.168.86.22:3000/api/friends/friend-invites`, {
+        axios.get(`${API_BASE_URL}/api/friends/friend-invites`, {
           withCredentials: true,
         }),
       ]);
@@ -33,7 +35,7 @@ export default function InvitesPage() {
   const acceptRoomInvite = async (roomId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/rooms/invites/${roomId}/accept`,
+        `${API_BASE_URL}/api/rooms/invites/${roomId}/accept`,
         {},
         { withCredentials: true }
       );
@@ -48,7 +50,7 @@ export default function InvitesPage() {
   const declineRoomInvite = async (roomId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/rooms/${roomId}/decline/invites/user`,
+        `${API_BASE_URL}/api/rooms/${roomId}/decline/invites/user`,
         {},
         { withCredentials: true }
       );
@@ -63,7 +65,7 @@ export default function InvitesPage() {
   const acceptFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/friends/accept/${senderId}`,
+        `${API_BASE_URL}/api/friends/accept/${senderId}`,
         {},
         { withCredentials: true }
       );
@@ -78,7 +80,7 @@ export default function InvitesPage() {
   const denyFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/friends/reject/${senderId}`,
+        `${API_BASE_URL}/api/friends/reject/${senderId}`,
         {},
         { withCredentials: true }
       );

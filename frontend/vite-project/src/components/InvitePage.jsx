@@ -12,19 +12,22 @@ export default function InvitePage() {
   const [suggestedFriends, setSuggestedFriends] = useState([]);
   const [invitedUserIds, setInvitedUserIds] = useState([]);
 
+    // Use environment variable or fallback URL
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "https://192.168.86.22:3000";
+
   // Fetch friend invites and suggested friends on mount
   useEffect(() => {
     const fetchData = async () => {
       try {
         // NOTE: Fixed the friend invites URL from `/api/users/friend-invites` to `/api/friends/friend-invites`
         const [invitesRes, suggestedRes] = await Promise.all([
-          axios.get("https://192.168.86.22:3000/api/friends/friend-invites", {
+          axios.get(`${API_BASE_URL}/api/friends/friend-invites`, {
             withCredentials: true,
           }),
-          axios.get(
-            `https://192.168.86.22:3000/api/friends/suggested/${roomId}`,
-            { withCredentials: true }
-          ),
+          axios.get(`${API_BASE_URL}/api/friends/suggested/${roomId}`, {
+            withCredentials: true,
+          }),
         ]);
         setFriendInvites(invitesRes.data.invites || []);
         setSuggestedFriends(suggestedRes.data.suggested || []);
@@ -41,7 +44,7 @@ export default function InvitePage() {
 
     try {
       const res = await axios.get(
-        `https://192.168.86.22:3000/api/users/search?query=${query}`,
+        `${API_BASE_URL}/api/users/search?query=${query}`,
         { withCredentials: true }
       );
       setResults(res.data || []);
@@ -53,7 +56,7 @@ export default function InvitePage() {
   const inviteUser = async (userId) => {
     try {
       const res = await axios.post(
-        `https://192.168.86.22:3000/api/rooms/${roomId}/invite`,
+        `${API_BASE_URL}/api/rooms/${roomId}/invite`,
         { userId },
         { withCredentials: true }
       );
@@ -73,7 +76,7 @@ export default function InvitePage() {
   const acceptFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/friends/accept/${senderId}`,
+        `${API_BASE_URL}/api/friends/accept/${senderId}`,
         {},
         { withCredentials: true }
       );
@@ -88,7 +91,7 @@ export default function InvitePage() {
   const denyFriendInvite = async (senderId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/friends/reject/${senderId}`,
+        `${API_BASE_URL}/api/friends/reject/${senderId}`,
         {},
         { withCredentials: true }
       );

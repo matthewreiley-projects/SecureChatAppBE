@@ -8,6 +8,9 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "https://192.168.86.22:3000";
+
   async function generateOrGetKeyPair() {
     const privateKeyStored = localStorage.getItem("privateKey");
     const publicKeyStored = localStorage.getItem("publicKey");
@@ -93,7 +96,9 @@ export default function Login() {
       setAddress(account);
 
       // Fetch nonce
-      const { data } = await axios.get(`https://192.168.86.22:3000/api/auth/nonce?address=${account}`);
+      const { data } = await axios.get(
+        `${API_BASE_URL}/api/auth/nonce?address=${account}`
+      );
       const nonce = data.nonce;
 
       // Sign nonce
@@ -118,7 +123,7 @@ export default function Login() {
 
       // Login request
       await axios.post(
-        `https://192.168.86.22:3000/api/auth/login`,
+        `${API_BASE_URL}/api/auth/login`,
         { address: account, signature, publicKey: publicEncryptionKey },
         { withCredentials: true }
       );

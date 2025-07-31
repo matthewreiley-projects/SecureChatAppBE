@@ -3,6 +3,8 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Profile.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://192.168.86.22:3000";
+
 export default function Profile() {
   const [username, setUsername] = useState("");
   const [editing, setEditing] = useState(false);
@@ -11,7 +13,7 @@ export default function Profile() {
 
   useEffect(() => {
     axios
-      .get("https://192.168.86.22:3000/api/users/me", { withCredentials: true })
+      .get(`${API_BASE_URL}/api/users/me`, { withCredentials: true })
       .then((res) => {
         setUsername(res.data.username);
         setNewUsername(res.data.username);
@@ -25,7 +27,7 @@ export default function Profile() {
   const saveUsername = () => {
     axios
       .put(
-        "https://192.168.86.22:3000/api/users/me",
+        `${API_BASE_URL}/api/users/me`,
         { username: newUsername },
         { withCredentials: true }
       )

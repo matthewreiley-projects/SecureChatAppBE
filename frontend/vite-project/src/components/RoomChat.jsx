@@ -4,6 +4,9 @@ import io from "socket.io-client";
 import axios from "axios";
 import "./RoomChat.css";
 
+// Use environment variable with fallback
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://192.168.86.22:3000";
+
 export default function RoomChat() {
   const { id, roomName } = useParams();
   const navigate = useNavigate();
@@ -28,16 +31,14 @@ export default function RoomChat() {
 
     const initRoom = async () => {
       try {
-        const userRes = await axios.get(
-          "https://192.168.86.22:3000/api/users/me",
-          { withCredentials: true }
-        );
+        const userRes = await axios.get(`${API_BASE_URL}/api/users/me`, {
+          withCredentials: true,
+        });
         setMe(userRes.data._id);
 
-        const roomRes = await axios.get(
-          `https://192.168.86.22:3000/api/rooms/${id}`,
-          { withCredentials: true }
-        );
+        const roomRes = await axios.get(`${API_BASE_URL}/api/rooms/${id}`, {
+          withCredentials: true,
+        });
         setRoom(roomRes.data);
 
         setMessages([]);
@@ -45,19 +46,18 @@ export default function RoomChat() {
 
         await fetchMessages(new Map(), 0, false);
 
-        s = io("https://192.168.86.22:3000", {
+        s = io(API_BASE_URL, {
           withCredentials: true,
           autoConnect: false,
         });
 
+        // --- SOCKET EVENTS ---
         s.on("connect", () => {
           console.log("[socket] connected:", s.id);
           s.emit("joinRoom", id);
         });
 
-        s.on("connect_error", (err) => {
-          console.error("[socket] connection error:", err);
-        });
+        s.on("connect_error", (err) => console.error("[socket] error:", err));
 
         s.on("roomKeys", async ({ keys }) => {
           const map = new Map();
@@ -71,41 +71,29 @@ export default function RoomChat() {
         });
 
         s.on("chatMessage", async (msg) => {
-          const keyForThisMsg = keysByVersionRef.current.get(msg.keyVersion);
-          if (!keyForThisMsg) {
-            msg.content = `[Unknown key version: ${msg.keyVersion}]`;
-          } else {
-            try {
-              msg.content = await decryptMessage(msg.content, msg.iv, keyForThisMsg);
-            } catch {
-              msg.content = "[Failed to decrypt message]";
-            }
-          }
-          setMessages((prev) => {
-            if (prev.some((m) => m._id === msg._id)) return prev;
-            return [...prev, msg];
-          });
+          const key = keysByVersionRef.current.get(msg.keyVersion);
+          msg.content = key
+            ? await tryDecrypt(msg.content, msg.iv, key)
+            : `[Unknown key version: ${msg.keyVersion}]`;
+
+          setMessages((prev) => (prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]));
           scrollToBottom();
         });
-        // For the user who got kicked:
+
         s.on("youAreKicked", () => {
           alert("You have been removed from this room.");
           navigate("/");
         });
 
-        // For all other users in the room:
         s.on("userKicked", ({ userId }) => {
           console.log("User kicked:", userId);
-          // update UI as needed, e.g. remove user from online users list
         });
-
 
         s.on("onlineUsers", (users) => setOnlineUsers(users));
 
         s.on("roomKeyUpdated", async ({ encryptedKeys, message }) => {
           const encryptedKeyB64 = encryptedKeys[me];
           if (!encryptedKeyB64) return;
-
           try {
             const newKey = await decryptRoomKey(encryptedKeyB64);
             setKeysByVersion((prev) => {
@@ -123,11 +111,7 @@ export default function RoomChat() {
         setSocket(s);
       } catch (err) {
         console.error("Initialization error:", err);
-
-        // 🚫 Redirect to home page if access denied
-        if (err.response?.status === 403) {
-          navigate("/");
-        }
+        if (err.response?.status === 403) navigate("/");
       }
     };
 
@@ -149,22 +133,17 @@ export default function RoomChat() {
       const container = messagesContainerRef.current;
       const oldScrollHeight = container?.scrollHeight;
 
-      const res = await axios.get(
-        `https://192.168.86.22:3000/api/rooms/${id}/messages?skip=${skip}&limit=20`,
-        { withCredentials: true }
-      );
+      const res = await axios.get(`${API_BASE_URL}/api/rooms/${id}/messages?skip=${skip}&limit=20`, {
+        withCredentials: true,
+      });
 
       const decrypted = await Promise.all(
         res.data.map(async (m) => {
-          const keyForMsg = keysMap.get(m.keyVersion);
-          if (!keyForMsg)
-            return { ...m, content: `[Unknown key version: ${m.keyVersion}]` };
-          try {
-            const plaintext = await decryptMessage(m.content, m.iv, keyForMsg);
-            return { ...m, content: plaintext };
-          } catch {
-            return { ...m, content: "[Unable to decrypt]" };
-          }
+          const key = keysMap.get(m.keyVersion);
+          const content = key
+            ? await tryDecrypt(m.content, m.iv, key)
+            : `[Unknown key version: ${m.keyVersion}]`;
+          return { ...m, content };
         })
       );
 
@@ -173,7 +152,6 @@ export default function RoomChat() {
           const deduped = decrypted.filter((m) => !prev.some((p) => p._id === m._id));
           return [...deduped, ...prev];
         });
-
         setTimeout(() => {
           const newScrollHeight = container?.scrollHeight;
           if (container && newScrollHeight && oldScrollHeight) {
@@ -193,6 +171,17 @@ export default function RoomChat() {
       console.error("Failed to fetch/decrypt messages", e);
       loadingMoreRef.current = false;
       setLoadingMore(false);
+    }
+  };
+
+  const tryDecrypt = async (contentB64, ivB64, key) => {
+    try {
+      const ciphertext = Uint8Array.from(atob(contentB64), (c) => c.charCodeAt(0));
+      const iv = Uint8Array.from(atob(ivB64), (c) => c.charCodeAt(0));
+      const decryptedBuffer = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+      return new TextDecoder().decode(decryptedBuffer);
+    } catch {
+      return "[Failed to decrypt message]";
     }
   };
 
@@ -268,17 +257,6 @@ export default function RoomChat() {
       false,
       ["encrypt", "decrypt"]
     );
-  };
-
-  const decryptMessage = async (contentB64, ivB64, key) => {
-    const ciphertext = Uint8Array.from(atob(contentB64), (c) => c.charCodeAt(0));
-    const iv = Uint8Array.from(atob(ivB64), (c) => c.charCodeAt(0));
-    const decryptedBuffer = await window.crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      key,
-      ciphertext
-    );
-    return new TextDecoder().decode(decryptedBuffer);
   };
 
   const isOwnerOrAdmin =

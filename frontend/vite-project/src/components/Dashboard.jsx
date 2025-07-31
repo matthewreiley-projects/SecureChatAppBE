@@ -11,10 +11,13 @@ export default function Dashboard() {
 
   const ROOMS_PER_PAGE = 12;
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "https://192.168.86.22:3000";
+
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const res = await axios.get("https://192.168.86.22:3000/api/rooms", {
+        const res = await axios.get(`${API_BASE_URL}/api/rooms`, {
           withCredentials: true,
         });
         // ✅ filter out non-accepted memberships
@@ -34,7 +37,7 @@ export default function Dashboard() {
   }, [navigate]);
 
   const leaveRoom = async (roomId) => {
-    await axios.delete(`https://192.168.86.22:3000/api/rooms/${roomId}/leave`, {
+    await axios.delete(`${API_BASE_URL}/api/rooms/${roomId}/leave`, {
       withCredentials: true,
     });
     setRooms(rooms.filter((r) => r.room?._id !== roomId));

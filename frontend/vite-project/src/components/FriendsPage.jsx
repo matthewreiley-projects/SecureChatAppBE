@@ -13,10 +13,14 @@ export default function FriendsPage() {
   const [message, setMessage] = useState("");
   const [sentRequests, setSentRequests] = useState(new Set());
 
+  // Use environment variable or fallback URL
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "https://192.168.86.22:3000";
+
   // Fetch friends list
   const fetchFriends = async () => {
     try {
-      const res = await axios.get("https://192.168.86.22:3000/api/friends", {
+      const res = await axios.get(`${API_BASE_URL}/api/friends`, {
         withCredentials: true,
       });
       setFriends(res.data.friends || []);
@@ -32,7 +36,7 @@ export default function FriendsPage() {
   const removeFriend = async (friendId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/friends/remove/${friendId}`,
+        `${API_BASE_URL}/api/friends/remove/${friendId}`,
         {},
         { withCredentials: true }
       );
@@ -50,7 +54,7 @@ export default function FriendsPage() {
     setLoadingSearch(true);
     try {
       const res = await axios.get(
-        `https://192.168.86.22:3000/api/users/search?query=${query}`,
+        `${API_BASE_URL}/api/users/search?query=${query}`,
         { withCredentials: true }
       );
       setResults(res.data);
@@ -69,7 +73,7 @@ export default function FriendsPage() {
 
     try {
       const res = await axios.post(
-        `https://192.168.86.22:3000/api/friends/request/${targetId}`,
+        `${API_BASE_URL}/api/friends/request/${targetId}`,
         {},
         { withCredentials: true }
       );

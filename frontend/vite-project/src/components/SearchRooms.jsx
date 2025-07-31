@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./SearchRooms.css";
 
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://192.168.86.22:3000";
+
 export default function SearchRooms() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,10 +19,10 @@ export default function SearchRooms() {
     setLoading(true);
     try {
       const [roomsRes, membershipsRes] = await Promise.all([
-        axios.get("https://192.168.86.22:3000/api/rooms/public/search", {
+        axios.get(`${API_BASE_URL}/api/rooms/public/search`, {
           withCredentials: true,
         }),
-        axios.get("https://192.168.86.22:3000/api/rooms", {
+        axios.get(`${API_BASE_URL}/api/rooms`, {
           withCredentials: true,
         }),
       ]);
@@ -35,7 +38,7 @@ export default function SearchRooms() {
   const handleJoin = async (roomId) => {
     try {
       await axios.post(
-        `https://192.168.86.22:3000/api/rooms/${roomId}/join/room`,
+        `${API_BASE_URL}/api/rooms/${roomId}/join/room`,
         {},
         { withCredentials: true }
       );
