@@ -7,6 +7,7 @@ export default function InvitesPage() {
   const [friendInvites, setFriendInvites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const fetchInvites = async () => {
     try {
@@ -93,6 +94,14 @@ export default function InvitesPage() {
     fetchInvites();
   }, []);
 
+  const filteredRoomInvites = roomInvites.filter((invite) =>
+    invite.room.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredFriendInvites = friendInvites.filter((invite) =>
+    (invite.username || "").toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   if (loading) {
     return (
       <div className="invites-page">
@@ -109,13 +118,20 @@ export default function InvitesPage() {
         <h1>My Pending Invites</h1>
         {message && <p className="invites-message">{message}</p>}
 
-        {/* Room Invites */}
+        <input
+          type="text"
+          placeholder="Search invites..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="search-input"
+        />
+
         <h2>Room Invites</h2>
-        {roomInvites.length === 0 ? (
-          <p className="no-invites">No pending room invites 🎉</p>
+        {filteredRoomInvites.length === 0 ? (
+          <p className="no-invites">No matching room invites</p>
         ) : (
           <ul className="invites-list">
-            {roomInvites.map((invite) => (
+            {filteredRoomInvites.map((invite) => (
               <li key={invite._id} className="invite-item">
                 <strong>{invite.room.name}</strong>
                 <div className="invite-actions">
@@ -137,13 +153,12 @@ export default function InvitesPage() {
           </ul>
         )}
 
-        {/* Friend Requests */}
         <h2>Friend Requests</h2>
-        {friendInvites.length === 0 ? (
-          <p className="no-invites">No friend requests 👍</p>
+        {filteredFriendInvites.length === 0 ? (
+          <p className="no-invites">No matching friend requests</p>
         ) : (
           <ul className="invites-list">
-            {friendInvites.map((invite) => (
+            {filteredFriendInvites.map((invite) => (
               <li key={invite._id} className="invite-item">
                 <strong>{invite.username || "Unknown User"}</strong>
                 <div className="invite-actions">
@@ -164,7 +179,6 @@ export default function InvitesPage() {
             ))}
           </ul>
         )}
-
       </div>
     </div>
   );
