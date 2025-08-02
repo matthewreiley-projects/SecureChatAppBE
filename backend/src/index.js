@@ -24,7 +24,7 @@ const User = require("./models/User");
 
 // Define allowed frontend origins for CORS (use actual frontend URLs)
 const allowedOrigins = [
-  'https://web-chat-frontend-only-production.up.railway.app/'  // Replace with your VM's real IP or domain
+  'https://web-chat-frontend-only-production.up.railway.app'  // Replace with your VM's real IP or domain
 ];
 
 // Data structure to track online users per chat room
