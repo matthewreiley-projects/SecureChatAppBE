@@ -79,6 +79,12 @@ app.use(express.json());
 // Middleware to parse cookies on incoming HTTP requests (req.cookies)
 app.use(cookieParser());
 
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: err.message });
+});
+
+
 /**
  * Socket.IO middleware to authenticate websocket connections using JWT tokens.
  * This runs on every new socket connection before allowing connection.
