@@ -40,6 +40,9 @@ const app = express();
 //   cert: fs.readFileSync('certs/localhost+2.pem')      // Public certificate
 // };
 
+app.set("trust proxy", 1); // trust Railway's reverse proxy for HTTPS detection
+
+
 // Create HTTPS server with Express app
 // const server = https.createServer(options, app);
 const http = require("http");
