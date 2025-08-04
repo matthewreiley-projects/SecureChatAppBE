@@ -83,7 +83,7 @@ router.post("/login", async (req, res) => {
       secure: true, // <- MUST be true in production with HTTPS
       sameSite: "None", // <- Lax or None depending on use case
       maxAge: 3600000
-    });
+    }).json({ success: true }); ;
   } catch(err) {
     console.log(err)
   }

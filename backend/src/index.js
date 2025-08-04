@@ -66,6 +66,7 @@ mongoose.connect(process.env.MONGO_URI)
 // CORS middleware for Express to control cross-origin requests for REST API
 app.use(cors({
   origin: function (origin, callback) {
+
     // Allow requests with no origin (like mobile apps, Postman) or from allowed origins
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
