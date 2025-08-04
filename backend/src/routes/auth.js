@@ -74,6 +74,7 @@ router.post("/login", async (req, res) => {
 
   // Generate JWT token valid for 1 hour, embedding the user info
   const token = jwt.sign({ user: user }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  console.log("token")
 
   // Set token as HTTP-only cookie for secure authentication
   res.cookie("token", token, {
