@@ -77,12 +77,16 @@ router.post("/login", async (req, res) => {
   console.log("token")
 
   // Set token as HTTP-only cookie for secure authentication
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: true, // <- MUST be true in production with HTTPS
-    sameSite: "None", // <- Lax or None depending on use case
-    maxAge: 3600000
-  });
+  try {
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: true, // <- MUST be true in production with HTTPS
+      sameSite: "None", // <- Lax or None depending on use case
+      maxAge: 3600000
+    });
+  } catch(err) {
+    console.log(err)
+  }
 
 });
 
