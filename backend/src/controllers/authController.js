@@ -16,6 +16,7 @@ async function login(req, res, next) {
     const { address, signature, publicKey } = req.body;
     const token = await authService.login(address, signature, publicKey);
 
+    res.cookie("token", token, {
       httpOnly: true,
       secure: true, // only over HTTPS
       sameSite: "None",
