@@ -11,6 +11,7 @@ function generateNonce(address) {
   return nonce;
 }
 
+
 async function login(address, signature, publicKey) {
   const nonce = nonces.get(address);
   if (!nonce) {
