@@ -2,6 +2,7 @@
 const User = require("../models/User");
 const { verifyMessage } = require("ethers");
 const jwt = require("jsonwebtoken");
+const { rotateRoomKey } = require('../utils/index');
 
 const nonces = new Map();
 
@@ -31,6 +32,7 @@ async function login(address, signature, publicKey) {
       publicKey: stableStringify(publicKey),
     });
   } else {
+    console.log("updating thing")
     const publicKeyStr = stableStringify(publicKey);
     if (user.publicKey !== publicKeyStr) {
       user.publicKey = publicKeyStr;
