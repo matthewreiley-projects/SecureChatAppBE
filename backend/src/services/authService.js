@@ -38,6 +38,7 @@ async function login(address, signature, publicKey) {
     const publicKeyStr = stableStringify(publicKey);
     console.log("Public Key String: " + publicKeyStr);
     if (user.publicKey !== publicKeyStr) {
+      console.log("------KEY NOT VALUED---------")
       user.publicKey = publicKeyStr;
       await user.save();
     }
