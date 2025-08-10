@@ -2,7 +2,7 @@
 const User = require("../models/User");
 const { verifyMessage } = require("ethers");
 const jwt = require("jsonwebtoken");
-const { rotateRoomKey } = require('../utils/index');
+const { rotateRoomKey } = require('../utils/f');
 
 const nonces = new Map();
 
