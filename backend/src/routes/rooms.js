@@ -39,7 +39,7 @@ module.exports = (io, roomUsers) => {
 
   router.post("/:id/requests/deny", roomController.denyJoinRequest);
 
-  router.post("/:id/leave", roomController.leaveRoom);
+  router.delete("/:id/user/leave", roomController.leaveRoom);
 
   return router;
 };
