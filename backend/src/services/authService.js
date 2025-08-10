@@ -33,6 +33,8 @@ async function login(address, signature, publicKey) {
     });
   } else {
     console.log("updating thing")
+    console.log("Public Key: " + publicKey);
+    console.log("Public Key String: " + publicKeyStr);
     const publicKeyStr = stableStringify(publicKey);
     if (user.publicKey !== publicKeyStr) {
       user.publicKey = publicKeyStr;
