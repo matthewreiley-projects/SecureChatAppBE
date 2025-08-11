@@ -36,18 +36,18 @@ const roomUsers = new Map();
 const app = express();
 
 // HTTPS options: load SSL certificate and key for secure server
-const options = {
-  key: fs.readFileSync('certs/localhost+2-key.pem'),  // Private key for SSL
-  cert: fs.readFileSync('certs/localhost+2.pem')      // Public certificate
-};
+// const options = {
+//   key: fs.readFileSync('certs/localhost+2-key.pem'),  // Private key for SSL
+//   cert: fs.readFileSync('certs/localhost+2.pem')      // Public certificate
+// };
 
 app.set("trust proxy", 1); // trust Railway's reverse proxy for HTTPS detection
 
 
 // Create HTTPS server with Express app
-const server = https.createServer(options, app);
-// const http = require("http");
-// const server = http.createServer(app);
+// const server = https.createServer(options, app);
+const http = require("http");
+const server = http.createServer(app);
 
 
 // Initialize Socket.IO server on the HTTPS server with CORS configuration
@@ -247,26 +247,26 @@ app.use("/api/rooms", generalLimiter, roomRoutes);     // Room management routes
 app.use("/api/friends", generalLimiter, friendRoutes); // Friend system routes (requests, accept, remove, etc.)
 
 // Start HTTPS server listening on all interfaces on port 3000
-server.listen(3000, '0.0.0.0', () => {
-  console.log("Server running on https://0.0.0.0:3000");
+// server.listen(3000, '0.0.0.0', () => {
+//   console.log("Server running on https://0.0.0.0:3000");
+// });
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
 });
 
-// app.get("/api/health", (req, res) => {
-//   res.json({ status: "ok" });
-// });
+const PORT = process.env.PORT || 3000;
+const axios = require("axios");
 
-// const PORT = process.env.PORT || 3000;
-// const axios = require("axios");
+server.listen(PORT, async () => {
+  console.log(`Server running on port ${PORT}`);
 
-// server.listen(PORT, async () => {
-//   console.log(`Server running on port ${PORT}`);
-
-//   try {
-//     const res = await axios.get("https://ifconfig.me/ip");
-//     console.log("🔍 Railway public IP address:", res.data);
-//   } catch (err) {
-//     console.error("❌ Could not fetch public IP address:", err.message);
-//   }
-// });
+  try {
+    const res = await axios.get("https://ifconfig.me/ip");
+    console.log("🔍 Railway public IP address:", res.data);
+  } catch (err) {
+    console.error("❌ Could not fetch public IP address:", err.message);
+  }
+});
 
 
