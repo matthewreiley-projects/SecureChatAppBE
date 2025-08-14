@@ -2,6 +2,45 @@
 const User = require("../models/User");
 const { verifyMessage } = require("ethers");
 const jwt = require("jsonwebtoken");
+const Room = require("../models/Room");
+
+async function reencryptRoomKeysForUser(userId, newPublicKeyJwk) {
+  const rooms = await Room.find({ participants: userId });
+
+  const publicKey = await subtle.importKey(
+    "jwk",
+    newPublicKeyJwk,
+    { name: "RSA-OAEP", hash: "SHA-256" },
+    false,
+    ["encrypt"]
+  );
+
+  for (const room of rooms) {
+    let updated = false;
+
+    for (const keyEntry of room.keys) {
+      const symmetricKeyBuffer = Buffer.from(keyEntry.key, "base64");
+
+      const encryptedKeyBuffer = await subtle.encrypt(
+        { name: "RSA-OAEP" },
+        publicKey,
+        symmetricKeyBuffer
+      );
+
+      keyEntry.encryptedKeys.set(
+        userId.toString(),
+        Buffer.from(encryptedKeyBuffer).toString("base64")
+      );
+
+      updated = true;
+    }
+
+    if (updated) {
+      await room.save();
+    }
+  }
+}
+
 
 
 const nonces = new Map();
@@ -36,6 +75,11 @@ async function login(address, signature, publicKey) {
     if (user.publicKey !== publicKeyStr) {
       user.publicKey = publicKeyStr;
       await user.save();
+
+      // Re-encrypt all symmetric keys for this user
+      const newJwk = typeof publicKey === "string" ? JSON.parse(publicKey) : publicKey;
+      await reencryptRoomKeysForUser(user._id, newJwk);
+
     }
   }
 
