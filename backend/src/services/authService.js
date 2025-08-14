@@ -3,6 +3,8 @@ const User = require("../models/User");
 const { verifyMessage } = require("ethers");
 const jwt = require("jsonwebtoken");
 const Room = require("../models/Room");
+const subtle = require("crypto").webcrypto.subtle;
+
 
 async function reencryptRoomKeysForUser(userId, newPublicKeyJwk) {
   const rooms = await Room.find({ participants: userId });
